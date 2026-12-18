@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>HelpDesk: путеводитель по фронтенду</title>
+<style>
+:root{--bg:#f7f8fa;--fg:#1c2330;--muted:#52606f;--card:#fff;--line:#d5dbe3;--accent:#0b6e86;--accent-bg:#e1f3f7;--code:#eef1f5;
+--ok:#d9f2e0;--okf:#14532d;--bad:#fbe0e0;--badf:#7f1d1d;--warn:#fdf0cc;--warnf:#6b4a00;--mid:#e6e9ff;--midf:#2b2f7a;
+--l1:#e1f3f7;--l2:#e8f0e0;--l3:#fdf0e0;--l4:#ece6f6;--mock:#fdf0cc;--net:#e6e9ff;--be:#dcefe0;--zone:#f1f4f8;--zone2:#fbfcfd}
+@media (prefers-color-scheme:dark){:root{--bg:#10151c;--fg:#e6eaf0;--muted:#a3afbd;--card:#171e27;--line:#2c3744;--accent:#5cc8e0;--accent-bg:#14343c;--code:#202a36;
+--ok:#173a26;--okf:#a8e6bd;--bad:#4a1f1f;--badf:#ffc4c4;--warn:#443610;--warnf:#ffe29a;--mid:#262a52;--midf:#c7ccff;
+--l1:#14343c;--l2:#233320;--l3:#40301a;--l4:#2d2548;--mock:#443610;--net:#262a52;--be:#1c3a26;--zone:#141b23;--zone2:#10161d}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.layout{display:flex;max-width:1360px;margin:0 auto}
+nav.toc{position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto;width:280px;flex:none;padding:20px 16px;border-right:1px solid var(--line);font-size:14px}
+nav.toc strong{display:block;margin-bottom:8px;font-size:15px}
+nav.toc ol{list-style:none;margin:0;padding:0}
+nav.toc a{display:block;padding:4px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.toc a:hover,nav.toc a:focus{background:var(--accent-bg);outline:2px solid transparent}
+main{flex:1;min-width:0;padding:24px 32px 80px;max-width:1000px}
+h1{font-size:2rem;margin:.2em 0}
+h2{font-size:1.5rem;margin:2.2em 0 .6em;padding-top:.4em;border-top:2px solid var(--line)}
+h3{font-size:1.15rem;margin:1.6em 0 .4em}
+p,li{max-width:80ch}
+a{color:var(--accent)}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font:0.88em ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+.lead{font-size:1.1rem;color:var(--muted)}
+.box{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:8px;padding:12px 16px;margin:14px 0}
+.box.tip{border-left-color:#2e9e5b}.box.warn{border-left-color:#c58a00}
+.box b.t{display:block;margin-bottom:2px}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--zone)}
+.tw{overflow-x:auto}
+.svgwrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;margin:14px 0}
+svg{display:block;max-width:none;height:auto;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+svg .lf{stroke:var(--line);stroke-width:2;stroke-dasharray:3 4}
+svg .ar{stroke:var(--fg);stroke-width:1.5;fill:none}
+svg .ahp{fill:var(--fg)}
+svg .lbl{fill:var(--fg);font-size:12px}
+svg .actor,svg .bx{fill:var(--accent-bg);stroke:var(--accent);stroke-width:1.3}
+svg .at,svg .bt{fill:var(--fg);font-size:12.5px}
+svg .bt.b{font-weight:700}
+svg .note{fill:var(--warn);stroke:#c58a00;stroke-width:1}
+svg .nt{fill:var(--warnf);font-size:12px}
+svg .zone{fill:var(--zone);stroke:var(--line)}svg .zone2{fill:var(--zone2);stroke:var(--line)}
+svg .zt{fill:var(--muted);font-size:13px;font-weight:700}
+svg .l1{fill:var(--l1)}svg .l2{fill:var(--l2)}svg .l3{fill:var(--l3)}svg .l4{fill:var(--l4)}
+svg .mock{fill:var(--mock);stroke:#c58a00}svg .net{fill:var(--net)}svg .be{fill:var(--be);stroke:#2e9e5b}
+svg .st{fill:var(--accent-bg)}svg .st.ok{fill:var(--ok);stroke:#2e9e5b}svg .st.bad{fill:var(--bad);stroke:#c24141}svg .st.warn{fill:var(--warn);stroke:#c58a00}
+.m-y{background:var(--ok);color:var(--okf);text-align:center;font-weight:700}
+.m-n{background:var(--bad);color:var(--badf);text-align:center}
+.m-p{background:var(--mid);color:var(--midf);text-align:center;font-weight:700}
+.m-w{background:var(--warn);color:var(--warnf);text-align:center;font-weight:700}
+.legend span{display:inline-block;padding:2px 10px;margin:0 6px 4px 0;border-radius:6px;font-size:13px}
+dt{font-weight:700;margin-top:.9em}dd{margin:.1em 0 0 0;max-width:80ch}
+.pre{background:var(--code);padding:10px 14px;border-radius:8px;overflow-x:auto;font:13.5px/1.5 ui-monospace,Menlo,monospace;white-space:pre}
+@media (max-width:860px){.layout{display:block}nav.toc{position:static;height:auto;width:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:16px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="Содержание"><strong>Содержание</strong><ol><li><a href="#s1">1. Что это за проект</a></li><li><a href="#s2">2. Технологии</a></li><li><a href="#s3">3. Архитектура</a></li><li><a href="#s4">4. Карта папок</a></li><li><a href="#s5">5. Запуск приложения</a></li><li><a href="#s6">6. Маршруты и доступ</a></li><li><a href="#s7">7. Слой данных</a></li><li><a href="#s8">8. Жизненный цикл входа</a></li><li><a href="#s9">9. Модули (features)</a></li><li><a href="#s10">10. Основные сценарии</a></li><li><a href="#s11">11. Статусы заявки</a></li><li><a href="#s12">12. Мок-режим и запуск</a></li><li><a href="#s13">13. Глоссарий</a></li><li><a href="#s14">14. Где что менять</a></li></ol></nav>
+<main>
+
+<h1>HelpDesk: путеводитель по фронтенду</h1>
+<p class="lead">Этот документ объясняет, как устроено Angular-приложение «Helpdesk» (папка <code>frontend</code>), из каких частей оно состоит и что происходит, когда пользователь нажимает кнопки. Читать код не нужно: все термины объясняются при первом упоминании, а в конце есть глоссарий.</p>
+
+<h2 id="s1">1. Что это за проект</h2>
+<p><b>Helpdesk</b> - это система учёта заявок (багтрекер, тикет-система). Сотрудник создаёт заявку («не работает принтер»), служба поддержки берёт её в работу, решает, а автор подтверждает решение. Всё это происходит в браузере, а данные хранит отдельный серверный бэкенд.</p>
+<p>Фронтенд - это только «лицо» системы: страницы, формы, таблицы и графики. Он не хранит заявки сам, а обращается к серверу по адресам вида <code>/api/...</code>.</p>
+<h3>Роли пользователей</h3>
+<p>У каждого пользователя ровно одна роль. От роли зависят доступные страницы и кнопки.</p>
+<div class="tw"><table class=""><thead><tr><th>Роль</th><th>Кто это</th><th>Что видит в первую очередь</th></tr></thead><tbody><tr><td><code>REQUESTER</code></td><td>Заявитель - тот, кто создаёт заявки</td><td>«Мои заявки», создание заявки, уведомления</td></tr><tr><td><code>OPERATOR</code></td><td>Оператор поддержки</td><td>Очередь новых заявок, назначение, классификация</td></tr><tr><td><code>EXECUTOR</code></td><td>Исполнитель</td><td>«Мои» заявки и заявки группы, решение</td></tr><tr><td><code>ANALYST</code></td><td>Аналитик</td><td>Дашборд аналитики и отчёты (заявок не видит)</td></tr><tr><td><code>ADMIN</code></td><td>Администратор</td><td>Всё: заявки, отчёты и раздел «Администрирование»</td></tr></tbody></table></div>
+<div class="box tip"><b class="t">Резюме за 30 секунд</b>
+<ul>
+<li>Одностраничное приложение (SPA) на <b>Angular 21</b>, написано на TypeScript, интерфейс на русском.</li>
+<li>Три слоя кода: <code>core</code> (ядро: запросы, вход), <code>shared</code> (общие кирпичики интерфейса), <code>features</code> (страницы).</li>
+<li>Все страницы подгружаются лениво - только когда пользователь на них переходит.</li>
+<li>Токен входа (JWT) кладётся в каждый запрос автоматически, ошибки сервера обрабатываются в одном месте.</li>
+<li>«Живых» обновлений через сокеты нет: приложение просто периодически спрашивает сервер (каждые 30-60 секунд).</li>
+<li>Есть <b>мок-режим</b>: вместо сервера отвечает «бэкенд-имитация» прямо в браузере, поэтому интерфейс можно показать без настоящего сервера.</li>
+</ul></div>
+
+<h2 id="s2">2. Технологии</h2>
+<div class="tw"><table class=""><thead><tr><th>Что</th><th>Версия / инструмент</th><th>Зачем простыми словами</th></tr></thead><tbody><tr><td>Angular</td><td>21.2</td><td>Каркас приложения: компоненты, маршрутизация, формы, HTTP</td></tr><tr><td>TypeScript</td><td>~5.9 (строгий режим)</td><td>JavaScript с типами: ошибки ловятся до запуска</td></tr><tr><td>RxJS</td><td>~7.8</td><td>Работа с потоками событий и асинхронными запросами</td></tr><tr><td>Angular Material + CDK</td><td>21.2</td><td>Готовые кнопки, диалоги, таблицы, меню</td></tr><tr><td>ECharts</td><td>6.1</td><td>Графики на дашборде аналитики</td></tr><tr><td>date-fns</td><td>4.4</td><td>Работа с датами</td></tr><tr><td>IBM Plex Sans / Mono</td><td>@fontsource</td><td>Шрифты интерфейса</td></tr><tr><td>SCSS + CSS-переменные</td><td>-</td><td>Стили; светлая и тёмная тема через переменные</td></tr><tr><td>Vitest + jsdom</td><td>4.1 / 28</td><td>Модульные тесты (<code>npm test</code>)</td></tr><tr><td>Playwright + axe-core</td><td>1.65</td><td>Сквозные (e2e) тесты и проверка доступности</td></tr><tr><td>ESLint, Prettier, Stylelint</td><td>-</td><td>Проверка и форматирование кода</td></tr><tr><td>Docker: Node 24 + nginx</td><td>-</td><td>Сборка и раздача готовой статики</td></tr></tbody></table></div>
+<p>Состояние приложения хранится в «сигналах» и обычных сервисах. Готовых хранилищ вроде NgRx в проекте нет, как нет и WebSocket, и «refresh-токенов».</p>
+
+<h2 id="s3">3. Архитектура: общая картина</h2>
+<p>Представьте торговый центр. <b>Features</b> - это магазины (каждая страница - отдельный магазин). <b>Shared</b> - общие удобства: лифты, указатели, банкоматы (кнопки, бейджи, диалоги). <b>Core</b> - инженерный блок за стенами: электричество и связь (запросы к серверу, вход, перехватчики). Магазины пользуются общим блоком, но не наоборот.</p>
+<div class="svgwrap"><svg viewBox="0 0 800 500" width="800" role="img" aria-label="Архитектура: браузер, слои Angular core/shared/features, HttpClient, сеть /api и мок-бэкенд" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ahp"/></marker></defs><rect class="zone" x="10" y="10" width="780" height="470" rx="12"/><text class="zt" x="26" y="32">Браузер пользователя</text><rect class="zone2" x="30" y="46" width="740" height="300" rx="10"/><text class="zt" x="46" y="68">Angular-приложение (src/app)</text><rect class="bx l1" x="50" y="80" width="700" height="64" rx="8"/><text class="bt b" x="400.0" y="108.0" text-anchor="middle">features/ - страницы (маршруты)</text><text class="bt" x="400.0" y="124.0" text-anchor="middle">tickets, analytics, reports, admin, notifications, profile, auth, errors</text><rect class="bx l2" x="50" y="160" width="700" height="64" rx="8"/><text class="bt b" x="400.0" y="188.0" text-anchor="middle">shared/ - общие кирпичики</text><text class="bt" x="400.0" y="204.0" text-anchor="middle">ui (оболочка, бейджи, диалоги, графики), format, forms, polling, notify, files</text><rect class="bx l3" x="50" y="240" width="330" height="64" rx="8"/><text class="bt b" x="215.0" y="268.0" text-anchor="middle">core/ - ядро (синглтоны)</text><text class="bt" x="215.0" y="284.0" text-anchor="middle">api, auth, http, notifications, theme, drafts</text><rect class="bx l4" x="400" y="240" width="350" height="64" rx="8"/><text class="bt b" x="575.0" y="268.0" text-anchor="middle">HttpClient + цепочка перехватчиков</text><text class="bt" x="575.0" y="284.0" text-anchor="middle">jwt -&gt; error -&gt; (mock, только в mock-сборке)</text><line class="ar" x1="700" y1="144" x2="700" y2="160" marker-end="url(#ah)"/><line class="ar" x1="700" y1="224" x2="700" y2="240" marker-end="url(#ah)"/><line class="ar" x1="380" y1="272" x2="400" y2="272" marker-end="url(#ah)"/><rect class="bx mock" x="400" y="364" width="170" height="56" rx="8"/><text class="bt b" x="485.0" y="388.0" text-anchor="middle">Мок-бэкенд</text><text class="bt" x="485.0" y="404.0" text-anchor="middle">src/mocks (mock-сборка)</text><rect class="bx net" x="600" y="364" width="170" height="56" rx="8"/><text class="bt b" x="685.0" y="388.0" text-anchor="middle">Сеть: /api/...</text><text class="bt" x="685.0" y="404.0" text-anchor="middle">относительные URL</text><path class="ar" d="M560 304 V334 H485 V364" fill="none" marker-end="url(#ah)"/><path class="ar" d="M650 304 V364" fill="none" marker-end="url(#ah)"/><rect class="bx be" x="600" y="430" width="170" height="50" rx="8"/><text class="bt b" x="685.0" y="451.0" text-anchor="middle">Бэкенд</text><text class="bt" x="685.0" y="467.0" text-anchor="middle">localhost:8080 в dev</text><line class="ar" x1="685" y1="420" x2="685" y2="430" marker-end="url(#ah)"/><text class="lbl" x="50" y="400">В обычной сборке запросы идут в сеть:</text><text class="lbl" x="50" y="420">dev - через proxy.conf.json на :8080,</text><text class="lbl" x="50" y="440">prod - nginx в Docker-образе.</text><text class="lbl" x="50" y="462">В mock-сборке запрос перехватывается в браузере.</text></svg></div>
+<p>Ключевая идея: все запросы идут через один <code>HttpClient</code> и цепочку перехватчиков. Поэтому «подмена сервера» в мок-режиме - это всего лишь ещё один перехватчик в конце цепочки: страницы об этом не знают.</p>
+<p>Сборка выбирает вариант во время компиляции: в <code>angular.json</code> конфигурация <code>mock</code> подменяет файл <code>src/environments/mock-backend.ts</code> файлом <code>mock-backend.mock.ts</code>. Это называется <i>file replacement</i>.</p>
+
+<h2 id="s4">4. Карта папок</h2>
+<p>Все исходники лежат в <code>src/</code> (всего 388 файлов: 323 <code>.ts</code>, 32 <code>.html</code>, 33 <code>.scss</code>; из них 131 - тесты <code>*.spec.ts</code>). В таблицах «файлов» считаются вместе с тестами.</p>
+<h3>Ядро и общее</h3>
+<div class="tw"><table class=""><thead><tr><th>Папка</th><th>Файлов (тестов)</th><th>За что отвечает</th></tr></thead><tbody><tr><td><code>core/api</code></td><td>20 (8)</td><td>Типизированные HTTP-сервисы (tickets, admin, auth, catalog, attachments, notifications, reports), модели данных, разбор ошибок</td></tr><tr><td><code>core/auth</code></td><td>10 (4)</td><td>AuthService (вход/сессия), guards, роли и стартовые адреса, политика паролей, безопасный returnUrl, хранение токена</td></tr><tr><td><code>core/http</code></td><td>5 (2)</td><td>Перехватчики jwt и error, определение «это наш /api-адрес»</td></tr><tr><td><code>core/notifications</code></td><td>2 (1)</td><td>Общее состояние счётчика уведомлений</td></tr><tr><td><code>core/theme</code></td><td>2 (1)</td><td>Светлая / тёмная / системная тема</td></tr><tr><td><code>core/drafts</code></td><td>2 (1)</td><td>Черновик новой заявки в localStorage</td></tr><tr><td><code>core/icons</code>, <code>core/mock</code>, <code>core/title</code></td><td>1, 1, 1</td><td>Регистрация иконок, помощник для мока, заголовок вкладки "... - Helpdesk"</td></tr><tr><td><code>shared/ui</code></td><td>64 (20)</td><td>20+ компонентов: оболочка app-shell, бейджи, диалог подтверждения, график, колокол, выбор периода, загрузка файлов и др.</td></tr><tr><td><code>shared/format</code></td><td>12 (6)</td><td>Функции форматирования: подписи статусов, байты, длительность, ссылки в тексте</td></tr><tr><td><code>shared/forms</code></td><td>4 (2)</td><td>Проверки полей и перенос серверных ошибок на поля формы</td></tr><tr><td><code>shared/navigation</code>, <code>polling</code>, <code>notify</code>, <code>time</code>, <code>files</code>, <code>util</code>, <code>demo</code></td><td>2+2+3+1+2+2+2</td><td>Защита от потери данных, опрос по таймеру, тосты, «текущее время», правила файлов, скачивание, сброс демо-данных</td></tr></tbody></table></div>
+<h3>Страницы (features)</h3>
+<div class="tw"><table class=""><thead><tr><th>Папка</th><th>Файлов (тестов)</th><th>Что внутри</th></tr></thead><tbody><tr><td><code>features/tickets</code></td><td>56 (17)</td><td>Список, создание, карточка заявки, действия, комментарии</td></tr><tr><td><code>features/admin</code></td><td>52 (16)</td><td>Администрирование: пользователи, категории, группы, SLA, календарь, шаблоны, журнал</td></tr><tr><td><code>features/reports</code></td><td>14 (5)</td><td>Страница отчётов, таблицы, выгрузка</td></tr><tr><td><code>features/auth</code></td><td>11 (4)</td><td>Вход и смена пароля</td></tr><tr><td><code>features/analytics</code></td><td>6 (2)</td><td>Дашборд с графиками</td></tr><tr><td><code>features/notifications</code>, <code>profile</code></td><td>4 (1), 4 (1)</td><td>Лента уведомлений, профиль</td></tr><tr><td><code>features/dev-ui</code>, <code>errors</code></td><td>3, 2</td><td>Витрина UI-кита (только dev/mock), страницы «Нет доступа» и «Не найдено»</td></tr></tbody></table></div>
+<h3>Прочее</h3>
+<div class="tw"><table class=""><thead><tr><th>Папка</th><th>Назначение</th></tr></thead><tbody><tr><td><code>src/app/</code></td><td>корень: <code>app.ts</code>, <code>app.config.ts</code> (настройки), <code>app.routes.ts</code> (маршруты)</td></tr><tr><td><code>src/environments/</code></td><td>файлы-переключатели сборки (мок, dev-инструменты)</td></tr><tr><td><code>src/mocks/</code></td><td>мок-бэкенд в браузере: handlers (29 файлов), rules - бизнес-правила (25), seed - демо-данные (10), xlsx - запись Excel (4)</td></tr><tr><td><code>src/styles/</code></td><td>глобальные стили: токены (цвета, отступы), тема Material, базовые классы</td></tr><tr><td><code>e2e/</code></td><td>сквозные тесты Playwright (в том числе доступность, адаптивность, реальный бэкенд)</td></tr><tr><td><code>public/</code></td><td>статические файлы: favicon, SVG-спрайт иконок, <code>theme-init.js</code></td></tr></tbody></table></div>
+
+<h2 id="s5">5. Запуск приложения (startup)</h2>
+<p>Прежде чем пользователь что-то увидит, Angular должен «собрать» себя. Вот порядок:</p>
+<ol>
+<li><b><code>src/main.ts</code></b> - точка входа. Регистрирует русскую локаль и вызывает <code>bootstrapApplication(App, appConfig)</code>. Здесь нет NgModule: приложение целиком на <i>standalone-компонентах</i> (компонент, который сам перечисляет, что ему нужно, без модуля-посредника).</li>
+<li><b><code>app.config.ts</code></b> - список «провайдеров», то есть сервисов и настроек, которые Angular создаёт на старте: маршрутизатор, HTTP-клиент с перехватчиками, язык <code>ru</code>, формат дат <code>dd.MM.yyyy HH:mm</code>, отключение анимаций при системной настройке «уменьшить движение», иконки, стратегия заголовка вкладки.</li>
+<li><b>AppInitializer</b> - «задача до старта»: <code>AuthService.init()</code>. Angular не показывает страницу, пока она не завершится. Это нужно, чтобы к моменту первой проверки доступа уже было известно, вошёл ли пользователь.</li>
+<li><b>Router</b> - выполняет первую навигацию, запускает guards и показывает нужную страницу внутри <code>&lt;router-outlet /&gt;</code> корневого компонента <code>App</code> (<code>hd-root</code>).</li>
+</ol>
+<div class="svgwrap"><svg class="seq" viewBox="0 0 1750 534" width="1750" role="img" aria-label="Диаграмма последовательности: Браузер - main.ts - app.config - AuthService - Бэкенд - Router" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ahp"/></marker></defs>
+<line class="lf" x1="135.0" y1="40" x2="135.0" y2="524"/>
+<rect class="actor" x="8.0" y="6" width="254" height="30" rx="6"/>
+<text class="at" x="135.0" y="26" text-anchor="middle">Браузер</text>
+<line class="lf" x1="405.0" y1="40" x2="405.0" y2="524"/>
+<rect class="actor" x="278.0" y="6" width="254" height="30" rx="6"/>
+<text class="at" x="405.0" y="26" text-anchor="middle">main.ts</text>
+<line class="lf" x1="675.0" y1="40" x2="675.0" y2="524"/>
+<rect class="actor" x="548.0" y="6" width="254" height="30" rx="6"/>
+<text class="at" x="675.0" y="26" text-anchor="middle">app.config</text>
+<line class="lf" x1="945.0" y1="40" x2="945.0" y2="524"/>
+<rect class="actor" x="818.0" y="6" width="254" height="30" rx="6"/>
+<text class="at" x="945.0" y="26" text-anchor="middle">AuthService</text>
+<line class="lf" x1="1215.0" y1="40" x2="1215.0" y2="524"/>
+<rect class="actor" x="1088.0" y="6" width="254" height="30" rx="6"/>
+<text class="at" x="1215.0" y="26" text-anchor="middle">Бэкенд</text>
+<line class="lf" x1="1485.0" y1="40" x2="1485.0" y2="524"/>
+<rect class="actor" x="1358.0" y="6" width="254" height="30" rx="6"/>
+<text class="at" x="1485.0" y="26" text-anchor="middle">Router</text>
+<line class="ar" x1="135.0" y1="86" x2="404.0" y2="86" marker-end="url(#ah)"/>
+<text class="lbl" x="270.0" y="80" text-anchor="middle">загрузка index.html + бандла</text>
+<path class="ar" d="M405.0 118 h34 v22 h-34" fill="none" marker-end="url(#ah)"/>
+<text class="lbl" x="447.0" y="131">registerLocaleData(ru)</text>
+<line class="ar" x1="405.0" y1="172" x2="674.0" y2="172" marker-end="url(#ah)"/>
+<text class="lbl" x="540.0" y="166" text-anchor="middle">bootstrapApplication(App, appConfig)</text>
+<path class="ar" d="M675.0 204 h34 v22 h-34" fill="none" marker-end="url(#ah)"/>
+<text class="lbl" x="717.0" y="217">создаёт провайдеры: роутер, HttpClient, ...</text>
+<line class="ar" x1="675.0" y1="258" x2="944.0" y2="258" marker-end="url(#ah)"/>
+<text class="lbl" x="810.0" y="252" text-anchor="middle">AppInitializer: init()</text>
+<path class="ar" d="M945.0 290 h34 v22 h-34" fill="none" marker-end="url(#ah)"/>
+<text class="lbl" x="987.0" y="303">читает localStorage: токен и срок</text>
+<line class="ar" x1="945.0" y1="344" x2="1214.0" y2="344" marker-end="url(#ah)"/>
+<text class="lbl" x="1080.0" y="338" text-anchor="middle">GET /api/auth/me (таймаут 10 с)</text>
+<line class="ar" x1="1215.0" y1="384" x2="946.0" y2="384" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<text class="lbl" x="1080.0" y="378" text-anchor="middle">user (или 401 - очистка)</text>
+<line class="ar" x1="945.0" y1="424" x2="676.0" y2="424" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<text class="lbl" x="810.0" y="418" text-anchor="middle">готово (init не падает никогда)</text>
+<line class="ar" x1="675.0" y1="464" x2="1484.0" y2="464" marker-end="url(#ah)"/>
+<text class="lbl" x="1080.0" y="458" text-anchor="middle">первая навигация, guards</text>
+<line class="ar" x1="1485.0" y1="504" x2="136.0" y2="504" marker-end="url(#ah)"/>
+<text class="lbl" x="810.0" y="498" text-anchor="middle">страница: login или стартовая роли</text>
+</svg></div>
+<div class="box"><b class="t">Что делает AuthService.init()</b>
+Читает из <code>localStorage</code> токен и срок его действия. Если их нет или срок прошёл - чистит хранилище, пользователь «аноним». Иначе делает <code>GET /api/auth/me</code> с таймаутом 10 секунд. Успех - пользователь известен. Ошибка 401 - хранилище очищается. Сеть упала или сервер ответил 5xx - хранилище остаётся (после перезагрузки сессия может восстановиться). Метод никогда не «падает», поэтому приложение стартует всегда.</div>
+
+<h2 id="s6">6. Маршруты и матрица доступа</h2>
+<p><b>Маршрут (route)</b> - соответствие «адрес в браузере -> какая страница». <b>Ленивый маршрут (lazy route)</b> - страница, код которой скачивается только при первом переходе на неё; благодаря этому первая загрузка быстрая. В проекте все страницы ленивые (кроме <code>AdminShell</code>, который внутри уже скачанного «админского» куска).</p>
+<p><b>Guard (страж)</b> - маленькая функция, которая решает, пустить ли на маршрут. Это как охранник на входе: проверил пропуск и либо пустил, либо отправил в другое место. Все стражи читают текущего пользователя из <code>AuthService</code>.</p>
+<h3>Стражи проекта</h3>
+<div class="tw"><table class=""><thead><tr><th>Страж</th><th>Решение</th></tr></thead><tbody><tr><td><code>authGuard</code></td><td>Нет пользователя - на <code>/login?returnUrl=...</code> (запоминает, куда шёл)</td></tr><tr><td><code>passwordChangeGuard</code></td><td>У пользователя флаг <code>mustChangePassword</code> - на <code>/change-password</code></td></tr><tr><td><code>guestGuard</code></td><td>Страница входа только для гостей; вошедшего отправляет на смену пароля или на стартовую страницу роли</td></tr><tr><td><code>roleGuard</code></td><td>Читает <code>route.data.roles</code>; роли пользователя нет в списке - на <code>/forbidden</code></td></tr><tr><td><code>startPageGuard</code></td><td>Пустой адрес <code>/</code> перенаправляет на стартовую страницу роли (или на логин)</td></tr><tr><td><code>unsavedChangesGuard</code></td><td>Режим «уходя со страницы»: если в форме есть несохранённое, спрашивает «Уйти со страницы?». Применён на создании и карточке заявки и на админ-страницах sla, calendar, templates</td></tr></tbody></table></div>
+<h3>Таблица маршрутов</h3>
+<div class="tw"><table class=""><thead><tr><th>Адрес</th><th>Страница</th><th>Защита</th></tr></thead><tbody><tr><td><code>/login</code></td><td>LoginPage</td><td>guestGuard</td></tr><tr><td><code>/change-password</code></td><td>ChangePasswordPage</td><td>authGuard</td></tr><tr><td>оболочка (все страницы ниже)</td><td>AppShell</td><td>authGuard + passwordChangeGuard на дочерних</td></tr><tr><td><code>/tickets</code></td><td>TicketListPage</td><td>roleGuard: REQUESTER, OPERATOR, EXECUTOR, ADMIN</td></tr><tr><td><code>/tickets/new</code></td><td>TicketCreatePage</td><td>то же + unsavedChangesGuard</td></tr><tr><td><code>/tickets/:id</code> (только числа)</td><td>TicketDetailPage</td><td>то же + unsavedChangesGuard</td></tr><tr><td><code>/analytics</code>, <code>/reports</code></td><td>DashboardPage, ReportsPage</td><td>roleGuard: ANALYST, ADMIN</td></tr><tr><td><code>/admin/...</code></td><td>AdminShell + 7 вкладок</td><td>roleGuard: ADMIN</td></tr><tr><td><code>/notifications</code></td><td>NotificationsPage</td><td>roleGuard: роли заявок</td></tr><tr><td><code>/profile</code></td><td>ProfilePage</td><td>только оболочка (любой вошедший)</td></tr><tr><td><code>/dev/ui</code></td><td>DevUiPage</td><td>есть только в dev/mock-сборке</td></tr><tr><td><code>/forbidden</code></td><td>ForbiddenPage</td><td>оболочка</td></tr><tr><td><code>**</code> (всё остальное)</td><td>NotFoundPage</td><td>нет</td></tr></tbody></table></div>
+<p><b>Оболочка (shell)</b> - общая «рамка» со шапкой и боковым меню, внутри которой показываются страницы. Вход и смена пароля находятся вне оболочки.</p>
+<h3>Матрица «роль x страница»</h3>
+<p class="legend"><span class="m-y">да - пускают</span><span class="m-n">нет - перенаправление (<code>/forbidden</code> или другая страница)</span><span class="m-p">стартовая страница</span></p>
+<div class="tw"><table><thead><tr><th>Страница</th><th>Гость</th><th>REQUESTER</th><th>OPERATOR</th><th>EXECUTOR</th><th>ANALYST</th><th>ADMIN</th></tr></thead><tbody><tr><td><code>/login</code></td><td class="m-y">да</td><td class="m-n">нет</td><td class="m-n">нет</td><td class="m-n">нет</td><td class="m-n">нет</td><td class="m-n">нет</td></tr><tr><td><code>/change-password</code></td><td class="m-n">нет</td><td class="m-y">да</td><td class="m-y">да</td><td class="m-y">да</td><td class="m-y">да</td><td class="m-y">да</td></tr><tr><td><code>/tickets</code>, <code>/tickets/new</code>, <code>/tickets/:id</code></td><td class="m-n">нет</td><td class="m-y">да</td><td class="m-y">да</td><td class="m-y">да</td><td class="m-n">нет</td><td class="m-y">да</td></tr><tr><td><code>/analytics</code></td><td class="m-n">нет</td><td class="m-n">нет</td><td class="m-n">нет</td><td class="m-n">нет</td><td class="m-y">да</td><td class="m-y">да</td></tr><tr><td><code>/reports</code></td><td class="m-n">нет</td><td class="m-n">нет</td><td class="m-n">нет</td><td class="m-n">нет</td><td class="m-y">да</td><td class="m-y">да</td></tr><tr><td><code>/admin/*</code></td><td class="m-n">нет</td><td class="m-n">нет</td><td class="m-n">нет</td><td class="m-n">нет</td><td class="m-n">нет</td><td class="m-y">да</td></tr><tr><td><code>/notifications</code> (и колокол)</td><td class="m-n">нет</td><td class="m-y">да</td><td class="m-y">да</td><td class="m-y">да</td><td class="m-n">нет</td><td class="m-y">да</td></tr><tr><td><code>/profile</code></td><td class="m-n">нет</td><td class="m-y">да</td><td class="m-y">да</td><td class="m-y">да</td><td class="m-y">да</td><td class="m-y">да</td></tr><tr><td><code>/forbidden</code></td><td class="m-n">нет</td><td class="m-y">да</td><td class="m-y">да</td><td class="m-y">да</td><td class="m-y">да</td><td class="m-y">да</td></tr><tr><td><code>**</code> (страница не найдена, вне оболочки)</td><td class="m-y">да</td><td class="m-y">да</td><td class="m-y">да</td><td class="m-y">да</td><td class="m-y">да</td><td class="m-y">да</td></tr><tr><td><b>Стартовая страница после входа</b></td><td class="m-p"><code>-</code></td><td class="m-p"><code>/tickets</code></td><td class="m-p"><code>/tickets?view=queue</code></td><td class="m-p"><code>/tickets?view=mine</code></td><td class="m-p"><code>/analytics</code></td><td class="m-p"><code>/tickets?view=all</code></td></tr></tbody></table></div>
+<div class="box warn"><b class="t">Важно</b>Проверки на фронтенде нужны для удобства (не показывать лишнего). Настоящая защита - на сервере: он возвращает 403, а интерфейс показывает «Недостаточно прав». Для заявки сервер также присылает список разрешённых действий (<code>permissions</code> и <code>allowedTransitions</code>) - кнопки строятся по нему.</div>
+<p>Меню слева формируется по роли (<code>shared/ui/app-shell/nav-items.ts</code>): «Заявки» (для REQUESTER подпись «Мои заявки»), «Новая заявка», «Аналитика», «Отчеты», «Администрирование», «Уведомления».</p>
+
+<h2 id="s7">7. Слой данных</h2>
+<h3>7.1 API-сервисы</h3>
+<p>В <code>core/api</code> лежит по одному сервису на область бэкенда. Каждый сервис - это набор методов «вызвать адрес и вернуть типизированный ответ». Страницы не пишут URL сами.</p>
+<div class="tw"><table class=""><thead><tr><th>Сервис</th><th>Что делает</th><th>Примеры адресов</th></tr></thead><tbody><tr><td>AuthApi</td><td>вход, «кто я», смена пароля</td><td>POST /api/auth/login, GET /api/auth/me, POST /api/auth/change-password</td></tr><tr><td>TicketsApi</td><td>список, счётчики, карточка, создание, комментарии, история, события, статус, назначение, классификация, эскалация, оценка</td><td>GET /api/tickets, PATCH /api/tickets/{id}/status, POST /api/tickets/{id}/comments</td></tr><tr><td>AttachmentsApi</td><td>файлы заявки: список, загрузка (multipart с прогрессом), скачивание, удаление</td><td>POST /api/tickets/{id}/attachments, GET /api/attachments/{id}/content</td></tr><tr><td>CatalogApi</td><td>справочники: категории, группы, матрица приоритетов, пользователи</td><td>GET /api/categories, /api/groups, /api/users</td></tr><tr><td>NotificationsApi</td><td>список, счётчик непрочитанных, «прочитано», «прочитать все»</td><td>GET /api/notifications/unread-count</td></tr><tr><td>ReportsApiService</td><td>сводка, сравнение двух периодов, выгрузка Excel</td><td>GET /api/reports/summary | compare | export</td></tr><tr><td>AdminApi</td><td>всё администрирование: пользователи, категории, группы, настройки SLA, календарь, шаблоны, журналы</td><td>/api/admin/users, /settings, /calendar/..., /security-events</td></tr></tbody></table></div>
+<p>Вспомогательное: <code>toHttpParams</code> (превращает объект фильтров в параметры строки запроса, пропуская пустые), <code>toApiProblem</code> (превращает ошибку HTTP в понятный объект), <code>RequestOptions {silent}</code> («не показывай тост при ошибке»). Модели данных (<code>models.ts</code>, <code>admin-models.ts</code>) - только описания типов: например роль, статус, приоритет, страница результатов <code>PageResponse</code>, ошибка <code>ApiProblem</code>.</p>
+<p>Заявка (<code>TicketDto</code>) содержит поле <code>version</code> - это «номер редакции» для защиты от одновременного редактирования (см. сценарий 409 ниже).</p>
+
+<h3>7.2 Перехватчики (interceptors)</h3>
+<p><b>Перехватчик</b> - функция, через которую проходит каждый HTTP-запрос и ответ. Аналогия: на почте все письма проходят через один стол, где на каждое ставят штамп и проверяют адрес. Порядок в проекте: <code>jwtInterceptor</code>, затем <code>errorInterceptor</code>, затем (только в мок-сборке) <code>mockBackendInterceptor</code>.</p>
+<div class="svgwrap"><svg viewBox="0 0 800 290" width="800" role="img" aria-label="Конвейер HTTP-перехватчиков" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ahp"/></marker></defs><rect class="bx l1" x="10" y="50" width="130" height="60" rx="8"/><text class="bt b" x="75.0" y="76.0" text-anchor="middle">Компонент</text><text class="bt" x="75.0" y="92.0" text-anchor="middle">или сервис</text><rect class="bx l3" x="170" y="50" width="130" height="60" rx="8"/><text class="bt b" x="235.0" y="76.0" text-anchor="middle">TicketsApi</text><text class="bt" x="235.0" y="92.0" text-anchor="middle">(core/api)</text><rect class="bx l4" x="330" y="50" width="130" height="60" rx="8"/><text class="bt b" x="395.0" y="76.0" text-anchor="middle">jwtInterceptor</text><text class="bt" x="395.0" y="92.0" text-anchor="middle">+ Bearer токен</text><rect class="bx l4" x="490" y="50" width="130" height="60" rx="8"/><text class="bt b" x="555.0" y="76.0" text-anchor="middle">errorInterceptor</text><text class="bt" x="555.0" y="92.0" text-anchor="middle">401/403/5xx</text><rect class="bx be" x="650" y="50" width="130" height="60" rx="8"/><text class="bt b" x="715.0" y="76.0" text-anchor="middle">Бэкенд</text><text class="bt" x="715.0" y="92.0" text-anchor="middle">/api/...</text><line class="ar" x1="140" y1="80" x2="170" y2="80" marker-end="url(#ah)"/><line class="ar" x1="300" y1="80" x2="330" y2="80" marker-end="url(#ah)"/><line class="ar" x1="460" y1="80" x2="490" y2="80" marker-end="url(#ah)"/><line class="ar" x1="620" y1="80" x2="650" y2="80" marker-end="url(#ah)"/><rect class="bx mock" x="490" y="160" width="130" height="50" rx="8"/><text class="bt b" x="555.0" y="181.0" text-anchor="middle">mockInterceptor</text><text class="bt" x="555.0" y="197.0" text-anchor="middle">только mock</text><line class="ar" x1="555" y1="110" x2="555" y2="160" stroke-dasharray="6 4" marker-end="url(#ah)"/><text class="lbl" x="565" y="140">mock-сборка: отвечает сам</text><text class="lbl" x="10" y="30">Запрос идёт слева направо; ответ возвращается обратно через те же перехватчики.</text><text class="lbl" x="10" y="250">jwt: добавляет заголовок Authorization только для относительных /api-URL, кроме POST /api/auth/login.</text><text class="lbl" x="10" y="272">error: при 401 разлогинивает, при 403 PASSWORD_CHANGE_REQUIRED ведёт на смену пароля, прочее - тосты.</text></svg></div>
+<div class="tw"><table class=""><thead><tr><th>Перехватчик</th><th>Что делает</th></tr></thead><tbody><tr><td><code>jwtInterceptor</code></td><td>Добавляет <code>Authorization: Bearer &lt;токен&gt;</code>, если токен есть, адрес относительный <code>/api...</code>, это не логин и заголовок ещё не задан. Абсолютные адреса токен не получают никогда</td></tr><tr><td><code>errorInterceptor</code></td><td>Обрабатывает ошибки <code>/api</code> (кроме логина). Тело-«файл» с ошибкой разбирает в JSON, чтобы прочитать <code>code</code>. Ошибку всегда пробрасывает дальше без изменений</td></tr><tr><td><code>mockBackendInterceptor</code></td><td>Только в mock-сборке: отвечает сам, сеть не используется</td></tr></tbody></table></div>
+<h3>7.3 Обработка ошибок</h3>
+<p>Сервер отвечает на ошибки объектом в духе RFC 7807 (<code>ApiProblem</code>): <code>code</code>, <code>detail</code>, список <code>errors[]</code> по полям и <code>traceId</code> для поддержки.</p>
+<div class="tw"><table class=""><thead><tr><th>Ситуация</th><th>Что происходит</th></tr></thead><tbody><tr><td>401 (токен текущий, пользователь вошёл)</td><td>Автоматический выход, тост «Сессия истекла...» или «Сессия завершена...», переход на логин с returnUrl. Работает даже для «тихих» запросов</td></tr><tr><td>403 + код <code>PASSWORD_CHANGE_REQUIRED</code></td><td>Ставится флаг и открывается <code>/change-password</code></td></tr><tr><td>403 в остальных случаях</td><td>Тост «Недостаточно прав»</td></tr><tr><td>нет связи (статус 0)</td><td>Тост «Нет связи с сервером»</td></tr><tr><td>502-504</td><td>Тост «Сервер недоступен»</td></tr><tr><td>500 и выше</td><td>Тост «Ошибка сервера» (с traceId, если он есть)</td></tr><tr><td>400, 404, 409, 413, 415, 422, 429</td><td>Перехватчик ничего не показывает: решает сама страница (текст в форме, баннер, пустое состояние)</td></tr></tbody></table></div>
+<p>Запрос с <code>{silent:true}</code> не вызывает тостов (кроме 401 и PASSWORD_CHANGE_REQUIRED) - так сделаны фоновые обновления. Серверные ошибки полей переносятся на поля формы функцией <code>applyServerErrors</code>. Автоматических повторов запросов нет: только кнопки «Повторить».</p>
+
+<h3>7.4 Состояние и сигналы</h3>
+<p><b>Сигнал (signal)</b> - «умная переменная»: когда её значение меняется, Angular сам перерисовывает только те места интерфейса, которые от неё зависят. <b>computed</b> - значение, вычисляемое из других сигналов и пересчитываемое автоматически. Как ячейка с формулой в таблице Excel. Все компоненты работают в режиме <b>OnPush</b>: перерисовка только при реальных изменениях.</p>
+<div class="tw"><table class=""><thead><tr><th>Где</th><th>Что хранит</th></tr></thead><tbody><tr><td><code>AuthService</code></td><td>сигнал текущего пользователя, <code>isAuthenticated</code> (computed)</td></tr><tr><td><code>NotificationsState</code></td><td>счётчик непрочитанных (привязан к пользователю), счётчик «прочитать все», поток запросов «обновись»</td></tr><tr><td><code>ThemeService</code></td><td>режим темы; запись в <code>localStorage[hd.theme]</code> и атрибут <code>data-theme</code> на <code>&lt;html&gt;</code></td></tr><tr><td><code>NowService</code></td><td>«текущее время», обновляется раз в 30 с (для «5 минут назад» и SLA)</td></tr><tr><td><code>NotifyService</code></td><td>тосты (snackbar); одинаковое сообщение не повторяется 10 с, показ 5 с</td></tr><tr><td><code>ConfirmService</code></td><td>диалог «Вы уверены?» - возвращает да/нет</td></tr><tr><td>страницы</td><td>свои сигналы загрузки (<code>loading/ok/error</code>); общего кэша данных нет</td></tr><tr><td><code>adminResource</code></td><td>мини-«загрузчик» для админ-страниц: <code>reload()</code> со скелетоном, <code>refresh()</code> без мигания</td></tr></tbody></table></div>
+<p><b>Что лежит в браузере:</b> localStorage - <code>hd.accessToken</code>, <code>hd.expiresAt</code>, <code>hd.theme</code>, <code>hd.ticketDraft.&lt;userId&gt;</code> (черновик на 7 дней), <code>hd.shortcuts.off.&lt;userId&gt;</code>; sessionStorage - <code>hd.pendingUploads</code> (имена файлов для повторной загрузки). Фильтры списков и отчётов живут в адресной строке (query-параметры), поэтому ссылкой можно поделиться.</p>
+
+<h3>7.5 Опрос сервера (polling)</h3>
+<p>WebSocket и SSE в проекте не используются. «Живость» достигается <b>опросом (polling)</b>: приложение само периодически повторяет запрос. Помощник <code>visibleTicks</code> тикает только пока вкладка видна и сразу тикает при возвращении на вкладку.</p>
+<div class="tw"><table class=""><thead><tr><th>Что обновляется</th><th>Период</th><th>Условия</th></tr></thead><tbody><tr><td>Счётчик уведомлений (колокол)</td><td>60 с</td><td>вкладка видна, есть сеть; ошибки молча игнорируются</td></tr><tr><td>Список заявок</td><td>60 с</td><td>только OPERATOR / EXECUTOR / ADMIN, список загружен без ошибки, без индикатора загрузки</td></tr><tr><td>Карточка заявки</td><td>30 с</td><td>не во время действия или диалога; перечитывает заявку и комментарии, а остальное - только если что-то изменилось</td></tr><tr><td>«Текущее время» (NowService)</td><td>30 с</td><td>вкладка видна</td></tr></tbody></table></div>
+
+<h2 id="s8">8. Жизненный цикл входа (auth)</h2>
+<p>Вход построен на <b>JWT</b> - строке-пропуске, которую сервер выдаёт после проверки логина и пароля. Фронтенд прикладывает её к каждому запросу. Как билет на мероприятие: охране не нужно помнить вас в лицо, достаточно проверить билет.</p>
+<div class="svgwrap"><svg viewBox="0 0 900 300" width="900" role="img" aria-label="Жизненный цикл сессии" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ahp"/></marker></defs><rect class="bx st" x="20" y="50" width="160" height="56" rx="8"/><text class="bt b" x="100.0" y="74.0" text-anchor="middle">Аноним</text><text class="bt" x="100.0" y="90.0" text-anchor="middle">нет пользователя</text><rect class="bx st" x="270" y="50" width="170" height="56" rx="8"/><text class="bt b" x="355.0" y="74.0" text-anchor="middle">Восстановление</text><text class="bt" x="355.0" y="90.0" text-anchor="middle">AuthService.init()</text><rect class="bx st ok" x="530" y="50" width="170" height="56" rx="8"/><text class="bt b" x="615.0" y="74.0" text-anchor="middle">Авторизован</text><text class="bt" x="615.0" y="90.0" text-anchor="middle">currentUser задан</text><rect class="bx st warn" x="530" y="180" width="170" height="56" rx="8"/><text class="bt b" x="615.0" y="204.0" text-anchor="middle">Нужна смена пароля</text><text class="bt" x="615.0" y="220.0" text-anchor="middle">mustChangePassword</text><rect class="bx st bad" x="270" y="180" width="170" height="56" rx="8"/><text class="bt b" x="355.0" y="204.0" text-anchor="middle">Сессия закончилась</text><text class="bt" x="355.0" y="220.0" text-anchor="middle">таймер или 401</text><line class="ar" x1="180" y1="78" x2="270" y2="78" marker-end="url(#ah)"/><text class="lbl" x="225" y="70" text-anchor="middle">старт</text><line class="ar" x1="440" y1="78" x2="530" y2="78" marker-end="url(#ah)"/><text class="lbl" x="485" y="70" text-anchor="middle">/auth/me ok</text><path class="ar" d="M100 50 V16 H615 V50" fill="none" marker-end="url(#ah)"/><text class="lbl" x="360" y="10" text-anchor="middle">вход: POST /auth/login (или токен подхвачен из другой вкладки)</text><path class="ar" d="M585 106 V180" fill="none" marker-end="url(#ah)"/><text class="lbl" x="578" y="148" text-anchor="end">флаг / 403</text><path class="ar" d="M645 180 V106" fill="none" marker-end="url(#ah)"/><text class="lbl" x="653" y="148" text-anchor="start">смена: новый токен</text><path class="ar" d="M530 92 H485 V160 H355 V180" fill="none" marker-end="url(#ah)"/><text class="lbl" x="478" y="152" text-anchor="end">таймер / 401</text><path class="ar" d="M270 208 H100 V106" fill="none" marker-end="url(#ah)"/><text class="lbl" x="185" y="201" text-anchor="middle">logout: /login?returnUrl</text><text class="lbl" x="20" y="272">Если токена нет или он просрочен, init() сразу оставляет состояние "Аноним". Логин и смена пароля пишут токен и срок в localStorage.</text><text class="lbl" x="20" y="292">Другая вкладка вошла или вышла - событие storage переводит эту вкладку в то же состояние.</text></svg></div>
+<ol>
+<li><b>Вход.</b> <code>POST /api/auth/login</code> с логином (обрезанным по пробелам) и паролем. Ответ: <code>accessToken</code>, <code>expiresAt</code>, <code>user</code>.</li>
+<li><b>Хранение.</b> Токен и срок пишутся в <code>localStorage</code> (<code>hd.accessToken</code>, <code>hd.expiresAt</code>) и держатся в памяти; перехватчик читает значение из памяти. Если хранилище недоступно, сессия живёт только в памяти.</li>
+<li><b>Срок действия.</b> Refresh-токенов нет. Ставится таймер на момент <code>expiresAt</code>; по нему - выход с тостом «Сессия истекла. Войдите снова.». Если таймер не сработал, всё равно придёт 401 от сервера.</li>
+<li><b>Несколько вкладок.</b> Браузер сообщает вкладкам об изменении localStorage (событие <code>storage</code>). Вышли в другой вкладке - эта перейдёт на логин. Вошли в другой вкладке - эта «подхватит» токен, спросит <code>/api/auth/me</code> и сама уйдёт со страницы входа.</li>
+<li><b>Выход.</b> Меню пользователя «Выйти»: сначала удаляются черновики заявок (<code>hd.ticketDraft.*</code>), затем очищается сессия. Запроса на сервер нет (токен «без состояния»).</li>
+<li><b>Принудительная смена пароля.</b> Если у пользователя <code>mustChangePassword</code> (например, выдан временный пароль), страж отправляет на <code>/change-password</code>; то же делает ответ сервера 403 <code>PASSWORD_CHANGE_REQUIRED</code>. Успешная смена возвращает новый токен - сессия начинается заново. Правила пароля: 8-72 символа, есть буква и цифра.</li>
+<li><b>Безопасный returnUrl.</b> После входа пользователь возвращается туда, куда шёл, но только если адрес - внутренний путь приложения: адреса вида <code>//...</code>, с управляющими символами, обратным слэшем, страницы входа и очень длинные отклоняются.</li>
+</ol>
+
+<h2 id="s9">9. Модули (features) по очереди</h2>
+<h3>9.1 Auth (вход и смена пароля)</h3>
+<p>Карточка по центру вне оболочки. Форма входа: логин, пароль, кнопка «показать пароль», подсказка о Caps Lock. Ошибки: 401 - «Неверный логин или пароль» (пароль очищается), 429 - «Слишком много попыток» с временем из заголовка <code>Retry-After</code>, 400 - ошибки на полях. Форма смены пароля - общий компонент, она же встроена в профиль; показывает живой чек-лист правил пароля.</p>
+<h3>9.2 Tickets (заявки)</h3>
+<p><b>Список.</b> Всё состояние - в адресе: вид (view), поиск <code>q</code>, статусы, приоритеты, категория, исполнитель, группа, SLA, даты, страница, размер, сортировка. Неверные значения отбрасываются. Виды зависят от роли:</p>
+<div class="tw"><table class=""><thead><tr><th>Роль</th><th>Доступные виды</th></tr></thead><tbody><tr><td>REQUESTER</td><td>Активные, Ждут подтверждения, Все</td></tr><tr><td>OPERATOR, ADMIN</td><td>Очередь, Мои, Ожидают ответа, Под угрозой SLA, Нарушен SLA, Все</td></tr><tr><td>EXECUTOR</td><td>Мои, Группа, Ожидают ответа, Все доступные</td></tr></tbody></table></div>
+<p>Некоторые фильтры «заперты» видом (подсказка «Задано представлением»). На компьютере - таблица с сортировкой, на телефоне (&lt; 768 px) - карточки. Строки с угрозой или нарушением SLA подсвечены. Если ввести в поиск полный номер заявки и нажать Enter, откроется эта заявка. Числа на видах берутся из <code>GET /api/tickets/counters</code>.</p>
+<p><b>Создание.</b> Двухшаговая форма: «Суть проблемы» (заголовок 3-255, описание до 2000) и необязательное «Уточнение» (категория, приоритет «Не знаю, определит служба поддержки», файлы - до 5 штук по 10 МБ). Черновик автоматически сохраняется в браузере (через 400 мс после правки) и восстанавливается; хранится 7 дней, удаляется при успехе и при выходе. Если закрыть страницу с несохранённым - сработает «Уйти со страницы?».</p>
+<p><b>Карточка.</b> Загружает сразу пять ресурсов (заявка, комментарии, история, события, файлы). Содержит: цепочку «Назад к списку» (возвращает к тому же отфильтрованному списку), чипы статуса/приоритета/SLA, панель действий, блок «Детали» (с кнопками «Классификация» и «Назначение»), SLA, описание, файлы, ленту активности (комментарии + история + события, с переключателем «Все / Комментарии / История») и форму комментария. У закрытой заявки появляется панель оценки (1-5 звёзд).</p>
+<p><b>Действия по статусам.</b> Какие кнопки показать, определяется таблицей правил в коде плюс списком <code>allowedTransitions</code> от сервера. Некоторые действия - несколько запросов подряд (например «Решить сразу» = «В работе», затем «Решена»), и каждый следующий берёт свежий <code>version</code>.</p>
+<h3>9.3 Analytics (дашборд)</h3>
+<p>Для ANALYST и ADMIN. Период (по умолчанию - текущий месяц, максимум 731 день) и детализация день/неделя/месяц лежат в адресе. Один запрос <code>summary</code> даёт KPI (всего, закрыто, среднее время решения, выполнение SLA, среднее время первого ответа, средняя оценка) и пять графиков ECharts: динамика, SLA, по категориям, по статусам, по приоритетам; плюс таблица исполнителей. У каждого графика есть текстовая таблица-дубль для доступности.</p>
+<h3>9.4 Reports (отчёты)</h3>
+<p>Те же период и права. Переключатель «сравнить» добавляет второй период (по умолчанию - предыдущий) и запрос <code>compare</code>. Результат - сортируемые таблицы: сводка, категории, статусы, приоритеты, исполнители, динамика; при сравнении добавляются колонки «(сравнение)» и «разница». Кнопка «Выгрузить в Excel» скачивает <code>.xlsx</code>.</p>
+<h3>9.5 Admin (администрирование)</h3>
+<p>Только ADMIN. Внутри - оболочка с вкладками. Общий приём: список -> диалог правки -> запрос -> тост -> обновление списка -> фокус возвращается на кнопку.</p>
+<div class="tw"><table class=""><thead><tr><th>Вкладка</th><th>Что можно</th></tr></thead><tbody><tr><td>Пользователи</td><td>поиск, фильтры; создать, изменить, отключить, сбросить пароль (временный пароль показывается один раз с кнопкой копирования)</td></tr><tr><td>Категории</td><td>двухуровневое дерево; свои или унаследованные SLA, приоритет по умолчанию; удалить (если используется - предложит отключить)</td></tr><tr><td>Группы</td><td>состав (исполнители) и категории группы</td></tr><tr><td>SLA и приоритеты</td><td>порог предупреждения, сроки по умолчанию, коэффициенты, автозакрытие, лимит заявок на исполнителя, матрица «влияние x срочность»</td></tr><tr><td>Календарь</td><td>недельный рабочий график и исключения (праздники) по годам</td></tr><tr><td>Шаблоны</td><td>тексты уведомлений с переменными, предпросмотр</td></tr><tr><td>Журнал</td><td>события безопасности и очередь исходящих писем (с повторной отправкой неудачных)</td></tr></tbody></table></div>
+<p>Страницы SLA, календаря и шаблонов защищены от случайного ухода с несохранёнными правками.</p>
+<h3>9.6 Notifications (уведомления) и колокол</h3>
+<p>Колокол в шапке (<code>hd-notification-bell</code>) показывает число непрочитанных (до «99+»), раз в минуту спрашивает сервер, по клику показывает 10 последних. Страница <code>/notifications</code> - полный список с фильтром «только непрочитанные», отметкой «прочитано» у строки и «Отметить все прочитанными»; размер страницы 10/20/50. Отметка «прочитано» отправляется из общего сервиса состояния, чтобы переход на другую страницу не отменил запрос.</p>
+<h3>9.7 Profile (профиль)</h3>
+<p>Карточка учётной записи (ФИО, логин, e-mail, роль, группы), форма смены пароля и переключатель темы «Системная / Светлая / Темная».</p>
+<h3>9.8 Оболочка (app-shell) и общие мелочи</h3>
+<p>Шапка: кнопка меню (на телефоне), название, выбор темы, колокол, меню пользователя (Профиль, горячие клавиши, Выйти). Боковое меню на узких экранах (&lt; 1200 px) превращается в «рельсу» из иконок. Есть ссылка «Перейти к содержимому» для клавиатуры и баннер «Нет связи с сетью». Горячие клавиши: «/» - поиск заявок, «C» - создать заявку (для ролей с заявками; отключаются в меню). Для REQUESTER включается более «просторная» плотность интерфейса.</p>
+
+<h2 id="s10">10. Основные сценарии (sequence-диаграммы)</h2>
+<p>Как читать: сверху вертикальные «линии жизни» участников, стрелки идут сверху вниз по времени, пунктир - ответ. Жёлтые плашки - пояснения.</p>
+<h3>10.1 Вход в систему</h3>
+<div class="svgwrap"><svg class="seq" viewBox="0 0 1138 482" width="1138" role="img" aria-label="Диаграмма последовательности: Пользователь - LoginPage - AuthService - jwt/error - Бэкенд - Router" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ahp"/></marker></defs>
+<line class="lf" x1="84.0" y1="40" x2="84.0" y2="472"/>
+<rect class="actor" x="8.0" y="6" width="152.0" height="30" rx="6"/>
+<text class="at" x="84.0" y="26" text-anchor="middle">Пользователь</text>
+<line class="lf" x1="252.0" y1="40" x2="252.0" y2="472"/>
+<rect class="actor" x="176.0" y="6" width="152.0" height="30" rx="6"/>
+<text class="at" x="252.0" y="26" text-anchor="middle">LoginPage</text>
+<line class="lf" x1="420.0" y1="40" x2="420.0" y2="472"/>
+<rect class="actor" x="344.0" y="6" width="152.0" height="30" rx="6"/>
+<text class="at" x="420.0" y="26" text-anchor="middle">AuthService</text>
+<line class="lf" x1="588.0" y1="40" x2="588.0" y2="472"/>
+<rect class="actor" x="512.0" y="6" width="152.0" height="30" rx="6"/>
+<text class="at" x="588.0" y="26" text-anchor="middle">jwt/error</text>
+<line class="lf" x1="756.0" y1="40" x2="756.0" y2="472"/>
+<rect class="actor" x="680.0" y="6" width="152.0" height="30" rx="6"/>
+<text class="at" x="756.0" y="26" text-anchor="middle">Бэкенд</text>
+<line class="lf" x1="924.0" y1="40" x2="924.0" y2="472"/>
+<rect class="actor" x="848.0" y="6" width="152.0" height="30" rx="6"/>
+<text class="at" x="924.0" y="26" text-anchor="middle">Router</text>
+<line class="ar" x1="84.0" y1="86" x2="251.0" y2="86" marker-end="url(#ah)"/>
+<text class="lbl" x="168.0" y="80" text-anchor="middle">логин + пароль</text>
+<line class="ar" x1="252.0" y1="126" x2="419.0" y2="126" marker-end="url(#ah)"/>
+<text class="lbl" x="336.0" y="120" text-anchor="middle">login()</text>
+<line class="ar" x1="420.0" y1="166" x2="587.0" y2="166" marker-end="url(#ah)"/>
+<text class="lbl" x="504.0" y="160" text-anchor="middle">POST /api/auth/login</text>
+<rect class="note" x="467.45" y="190" width="241.1" height="28" rx="5"/>
+<text class="nt" x="588.0" y="208" text-anchor="middle">login пропускают оба перехватчика</text>
+<line class="ar" x1="588.0" y1="246" x2="755.0" y2="246" marker-end="url(#ah)"/>
+<text class="lbl" x="672.0" y="240" text-anchor="middle">запрос</text>
+<line class="ar" x1="756.0" y1="286" x2="421.0" y2="286" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<text class="lbl" x="588.0" y="280" text-anchor="middle">accessToken, expiresAt, user</text>
+<path class="ar" d="M420.0 318 h34 v22 h-34" fill="none" marker-end="url(#ah)"/>
+<text class="lbl" x="462.0" y="331">startSession: localStorage, user, таймер</text>
+<line class="ar" x1="420.0" y1="372" x2="253.0" y2="372" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<text class="lbl" x="336.0" y="366" text-anchor="middle">пользователь</text>
+<line class="ar" x1="252.0" y1="412" x2="923.0" y2="412" marker-end="url(#ah)"/>
+<text class="lbl" x="588.0" y="406" text-anchor="middle">leave(): returnUrl или стартовая</text>
+<rect class="note" x="12.0" y="436" width="984.0" height="28" rx="5"/>
+<text class="nt" x="504.0" y="454" text-anchor="middle">ошибки: 401 неверный пароль, 429 Retry-After, 400 поля</text>
+</svg></div>
+<h3>10.2 Создание заявки</h3>
+<div class="svgwrap"><svg class="seq" viewBox="0 0 1635 528" width="1635" role="img" aria-label="Диаграмма последовательности: Пользователь - TicketCreatePage - TicketsApi - AttachmentsApi - Бэкенд - Router" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ahp"/></marker></defs>
+<line class="lf" x1="125.4" y1="40" x2="125.4" y2="518"/>
+<rect class="actor" x="8.0" y="6" width="234.8" height="30" rx="6"/>
+<text class="at" x="125.4" y="26" text-anchor="middle">Пользователь</text>
+<line class="lf" x1="376.20000000000005" y1="40" x2="376.20000000000005" y2="518"/>
+<rect class="actor" x="258.80000000000007" y="6" width="234.8" height="30" rx="6"/>
+<text class="at" x="376.20000000000005" y="26" text-anchor="middle">TicketCreatePage</text>
+<line class="lf" x1="627.0" y1="40" x2="627.0" y2="518"/>
+<rect class="actor" x="509.6" y="6" width="234.8" height="30" rx="6"/>
+<text class="at" x="627.0" y="26" text-anchor="middle">TicketsApi</text>
+<line class="lf" x1="877.8000000000001" y1="40" x2="877.8000000000001" y2="518"/>
+<rect class="actor" x="760.4000000000001" y="6" width="234.8" height="30" rx="6"/>
+<text class="at" x="877.8000000000001" y="26" text-anchor="middle">AttachmentsApi</text>
+<line class="lf" x1="1128.6000000000001" y1="40" x2="1128.6000000000001" y2="518"/>
+<rect class="actor" x="1011.2000000000002" y="6" width="234.8" height="30" rx="6"/>
+<text class="at" x="1128.6000000000001" y="26" text-anchor="middle">Бэкенд</text>
+<line class="lf" x1="1379.4" y1="40" x2="1379.4" y2="518"/>
+<rect class="actor" x="1262.0" y="6" width="234.8" height="30" rx="6"/>
+<text class="at" x="1379.4" y="26" text-anchor="middle">Router</text>
+<line class="ar" x1="125.4" y1="86" x2="375.20000000000005" y2="86" marker-end="url(#ah)"/>
+<text class="lbl" x="250.8" y="80" text-anchor="middle">шаг 1 и 2, Отправить</text>
+<path class="ar" d="M376.20000000000005 118 h34 v22 h-34" fill="none" marker-end="url(#ah)"/>
+<text class="lbl" x="418.20000000000005" y="131">валидация шага 1; черновик в localStorage</text>
+<line class="ar" x1="376.20000000000005" y1="172" x2="626.0" y2="172" marker-end="url(#ah)"/>
+<text class="lbl" x="501.6" y="166" text-anchor="middle">create()</text>
+<line class="ar" x1="627.0" y1="212" x2="1127.6000000000001" y2="212" marker-end="url(#ah)"/>
+<text class="lbl" x="877.8000000000001" y="206" text-anchor="middle">POST /api/tickets</text>
+<line class="ar" x1="1128.6000000000001" y1="252" x2="377.20000000000005" y2="252" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<text class="lbl" x="752.4000000000001" y="246" text-anchor="middle">TicketDto (id, номер)</text>
+<line class="ar" x1="376.20000000000005" y1="292" x2="876.8000000000001" y2="292" marker-end="url(#ah)"/>
+<text class="lbl" x="627.0" y="286" text-anchor="middle">если есть файлы</text>
+<line class="ar" x1="877.8000000000001" y1="332" x2="1127.6000000000001" y2="332" marker-end="url(#ah)"/>
+<text class="lbl" x="1003.2" y="326" text-anchor="middle">POST .../attachments (multipart)</text>
+<line class="ar" x1="1128.6000000000001" y1="372" x2="377.20000000000005" y2="372" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<text class="lbl" x="752.4000000000001" y="366" text-anchor="middle">прогресс загрузки</text>
+<path class="ar" d="M376.20000000000005 404 h34 v22 h-34" fill="none" marker-end="url(#ah)"/>
+<text class="lbl" x="418.20000000000005" y="417">удалить черновик, toast</text>
+<line class="ar" x1="376.20000000000005" y1="458" x2="1378.4" y2="458" marker-end="url(#ah)"/>
+<text class="lbl" x="877.8000000000001" y="452" text-anchor="middle">переход на /tickets/{id}</text>
+<rect class="note" x="262.8" y="482" width="979.2000000000002" height="28" rx="5"/>
+<text class="nt" x="752.4000000000001" y="500" text-anchor="middle">сбой загрузки 0/5xx: файлы ждут повтора на странице заявки</text>
+</svg></div>
+<h3>10.3 Просмотр и фильтрация списка</h3>
+<div class="svgwrap"><svg class="seq" viewBox="0 0 1635 488" width="1635" role="img" aria-label="Диаграмма последовательности: Пользователь - TicketFilters - TicketListPage - Router (URL) - TicketsApi - Бэкенд" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ahp"/></marker></defs>
+<line class="lf" x1="125.4" y1="40" x2="125.4" y2="478"/>
+<rect class="actor" x="8.0" y="6" width="234.8" height="30" rx="6"/>
+<text class="at" x="125.4" y="26" text-anchor="middle">Пользователь</text>
+<line class="lf" x1="376.20000000000005" y1="40" x2="376.20000000000005" y2="478"/>
+<rect class="actor" x="258.80000000000007" y="6" width="234.8" height="30" rx="6"/>
+<text class="at" x="376.20000000000005" y="26" text-anchor="middle">TicketFilters</text>
+<line class="lf" x1="627.0" y1="40" x2="627.0" y2="478"/>
+<rect class="actor" x="509.6" y="6" width="234.8" height="30" rx="6"/>
+<text class="at" x="627.0" y="26" text-anchor="middle">TicketListPage</text>
+<line class="lf" x1="877.8000000000001" y1="40" x2="877.8000000000001" y2="478"/>
+<rect class="actor" x="760.4000000000001" y="6" width="234.8" height="30" rx="6"/>
+<text class="at" x="877.8000000000001" y="26" text-anchor="middle">Router (URL)</text>
+<line class="lf" x1="1128.6000000000001" y1="40" x2="1128.6000000000001" y2="478"/>
+<rect class="actor" x="1011.2000000000002" y="6" width="234.8" height="30" rx="6"/>
+<text class="at" x="1128.6000000000001" y="26" text-anchor="middle">TicketsApi</text>
+<line class="lf" x1="1379.4" y1="40" x2="1379.4" y2="478"/>
+<rect class="actor" x="1262.0" y="6" width="234.8" height="30" rx="6"/>
+<text class="at" x="1379.4" y="26" text-anchor="middle">Бэкенд</text>
+<line class="ar" x1="125.4" y1="86" x2="375.20000000000005" y2="86" marker-end="url(#ah)"/>
+<text class="lbl" x="250.8" y="80" text-anchor="middle">ввод в поиск / выбор фильтра</text>
+<path class="ar" d="M376.20000000000005 118 h34 v22 h-34" fill="none" marker-end="url(#ah)"/>
+<text class="lbl" x="418.20000000000005" y="131">debounce 300 мс (поиск)</text>
+<line class="ar" x1="376.20000000000005" y1="172" x2="626.0" y2="172" marker-end="url(#ah)"/>
+<text class="lbl" x="501.6" y="166" text-anchor="middle">filtersChange</text>
+<line class="ar" x1="627.0" y1="212" x2="876.8000000000001" y2="212" marker-end="url(#ah)"/>
+<text class="lbl" x="752.4000000000001" y="206" text-anchor="middle">navigate с query-параметрами</text>
+<line class="ar" x1="877.8000000000001" y1="252" x2="628.0" y2="252" marker-end="url(#ah)"/>
+<text class="lbl" x="752.4000000000001" y="246" text-anchor="middle">новые параметры</text>
+<line class="ar" x1="627.0" y1="292" x2="1127.6000000000001" y2="292" marker-end="url(#ah)"/>
+<text class="lbl" x="877.8000000000001" y="286" text-anchor="middle">list(), counters()</text>
+<line class="ar" x1="1128.6000000000001" y1="332" x2="1378.4" y2="332" marker-end="url(#ah)"/>
+<text class="lbl" x="1254.0" y="326" text-anchor="middle">GET /api/tickets?... и /counters</text>
+<line class="ar" x1="1379.4" y1="372" x2="628.0" y2="372" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<text class="lbl" x="1003.2" y="366" text-anchor="middle">страница заявок</text>
+<path class="ar" d="M627.0 404 h34 v22 h-34" fill="none" marker-end="url(#ah)"/>
+<text class="lbl" x="669.0" y="417">таблица или карточки</text>
+<rect class="note" x="513.5999999999999" y="442" width="979.2000000000002" height="28" rx="5"/>
+<text class="nt" x="1003.2" y="460" text-anchor="middle">каждые 60 с автообновление (OPERATOR/EXECUTOR/ADMIN)</text>
+</svg></div>
+<p>Обратите внимание: фильтр не вызывает сервер напрямую. Он меняет адрес, а страница, увидев новый адрес, делает запрос. Поэтому кнопка «Назад» браузера работает по фильтрам.</p>
+<h3>10.4 Смена статуса (с конфликтом 409)</h3>
+<div class="svgwrap"><svg class="seq" viewBox="0 0 1350 568" width="1350" role="img" aria-label="Диаграмма последовательности: Пользователь - TicketDetailPage - ActionRunner - TicketsApi - Бэкенд" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ahp"/></marker></defs>
+<line class="lf" x1="121.95" y1="40" x2="121.95" y2="558"/>
+<rect class="actor" x="8.0" y="6" width="227.9" height="30" rx="6"/>
+<text class="at" x="121.95" y="26" text-anchor="middle">Пользователь</text>
+<line class="lf" x1="365.85" y1="40" x2="365.85" y2="558"/>
+<rect class="actor" x="251.90000000000003" y="6" width="227.9" height="30" rx="6"/>
+<text class="at" x="365.85" y="26" text-anchor="middle">TicketDetailPage</text>
+<line class="lf" x1="609.75" y1="40" x2="609.75" y2="558"/>
+<rect class="actor" x="495.8" y="6" width="227.9" height="30" rx="6"/>
+<text class="at" x="609.75" y="26" text-anchor="middle">ActionRunner</text>
+<line class="lf" x1="853.6500000000001" y1="40" x2="853.6500000000001" y2="558"/>
+<rect class="actor" x="739.7" y="6" width="227.9" height="30" rx="6"/>
+<text class="at" x="853.6500000000001" y="26" text-anchor="middle">TicketsApi</text>
+<line class="lf" x1="1097.55" y1="40" x2="1097.55" y2="558"/>
+<rect class="actor" x="983.5999999999999" y="6" width="227.9" height="30" rx="6"/>
+<text class="at" x="1097.55" y="26" text-anchor="middle">Бэкенд</text>
+<line class="ar" x1="121.95" y1="86" x2="364.85" y2="86" marker-end="url(#ah)"/>
+<text class="lbl" x="243.9" y="80" text-anchor="middle">кнопка действия</text>
+<line class="ar" x1="365.85" y1="126" x2="608.75" y2="126" marker-end="url(#ah)"/>
+<text class="lbl" x="487.8" y="120" text-anchor="middle">runAction (если нужно - диалог)</text>
+<line class="ar" x1="609.75" y1="166" x2="852.6500000000001" y2="166" marker-end="url(#ah)"/>
+<text class="lbl" x="731.7" y="160" text-anchor="middle">changeStatus(status, version)</text>
+<line class="ar" x1="853.6500000000001" y1="206" x2="1096.55" y2="206" marker-end="url(#ah)"/>
+<text class="lbl" x="975.6" y="200" text-anchor="middle">PATCH /api/tickets/{id}/status</text>
+<rect class="note" x="12.0" y="230" width="1195.5" height="28" rx="5"/>
+<text class="nt" x="609.75" y="248" text-anchor="middle">Вариант А: 200 - успех</text>
+<line class="ar" x1="1097.55" y1="286" x2="366.85" y2="286" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<text class="lbl" x="731.7" y="280" text-anchor="middle">обновлённая заявка</text>
+<path class="ar" d="M365.85 318 h34 v22 h-34" fill="none" marker-end="url(#ah)"/>
+<text class="lbl" x="407.85" y="331">toast, обновить состояние, перечитать 5 GET</text>
+<rect class="note" x="12.0" y="356" width="1195.5" height="28" rx="5"/>
+<text class="nt" x="609.75" y="374" text-anchor="middle">Вариант Б: 409 на первом шаге - конфликт версий</text>
+<line class="ar" x1="1097.55" y1="412" x2="610.75" y2="412" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<text class="lbl" x="853.65" y="406" text-anchor="middle">409 VERSION_CONFLICT</text>
+<line class="ar" x1="609.75" y1="452" x2="366.85" y2="452" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<text class="lbl" x="487.8" y="446" text-anchor="middle">outcome: conflict</text>
+<path class="ar" d="M365.85 484 h34 v22 h-34" fill="none" marker-end="url(#ah)"/>
+<text class="lbl" x="407.85" y="497">баннер Обновить, действия отключены</text>
+<rect class="note" x="12.0" y="522" width="1195.5" height="28" rx="5"/>
+<text class="nt" x="609.75" y="540" text-anchor="middle">Многошаговое действие: сбой после 1-го шага = partial (toast + перечитать)</text>
+</svg></div>
+<div class="box"><b class="t">Что такое конфликт версий</b>Двое открыли одну заявку. Первый нажал «Принять в работу» - у заявки выросла <code>version</code>. Второй отправляет старую версию, и сервер отвечает 409. Приложение не перезаписывает чужие правки, а показывает «Заявка изменена другим пользователем» с кнопкой «Обновить».</div>
+<h3>10.5 Комментарии и вложения</h3>
+<div class="svgwrap"><svg class="seq" viewBox="0 0 1750 482" width="1750" role="img" aria-label="Диаграмма последовательности: Пользователь - CommentComposer - TicketsApi - AttachmentsApi - Бэкенд - TicketDetailPage" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ahp"/></marker></defs>
+<line class="lf" x1="135.0" y1="40" x2="135.0" y2="472"/>
+<rect class="actor" x="8.0" y="6" width="254" height="30" rx="6"/>
+<text class="at" x="135.0" y="26" text-anchor="middle">Пользователь</text>
+<line class="lf" x1="405.0" y1="40" x2="405.0" y2="472"/>
+<rect class="actor" x="278.0" y="6" width="254" height="30" rx="6"/>
+<text class="at" x="405.0" y="26" text-anchor="middle">CommentComposer</text>
+<line class="lf" x1="675.0" y1="40" x2="675.0" y2="472"/>
+<rect class="actor" x="548.0" y="6" width="254" height="30" rx="6"/>
+<text class="at" x="675.0" y="26" text-anchor="middle">TicketsApi</text>
+<line class="lf" x1="945.0" y1="40" x2="945.0" y2="472"/>
+<rect class="actor" x="818.0" y="6" width="254" height="30" rx="6"/>
+<text class="at" x="945.0" y="26" text-anchor="middle">AttachmentsApi</text>
+<line class="lf" x1="1215.0" y1="40" x2="1215.0" y2="472"/>
+<rect class="actor" x="1088.0" y="6" width="254" height="30" rx="6"/>
+<text class="at" x="1215.0" y="26" text-anchor="middle">Бэкенд</text>
+<line class="lf" x1="1485.0" y1="40" x2="1485.0" y2="472"/>
+<rect class="actor" x="1358.0" y="6" width="254" height="30" rx="6"/>
+<text class="at" x="1485.0" y="26" text-anchor="middle">TicketDetailPage</text>
+<line class="ar" x1="135.0" y1="86" x2="404.0" y2="86" marker-end="url(#ah)"/>
+<text class="lbl" x="270.0" y="80" text-anchor="middle">текст (Ctrl+Enter), файлы</text>
+<line class="ar" x1="405.0" y1="126" x2="674.0" y2="126" marker-end="url(#ah)"/>
+<text class="lbl" x="540.0" y="120" text-anchor="middle">addComment(body, internal)</text>
+<line class="ar" x1="675.0" y1="166" x2="1214.0" y2="166" marker-end="url(#ah)"/>
+<text class="lbl" x="945.0" y="160" text-anchor="middle">POST /api/tickets/{id}/comments</text>
+<line class="ar" x1="1215.0" y1="206" x2="406.0" y2="206" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<text class="lbl" x="810.0" y="200" text-anchor="middle">комментарий (commentId)</text>
+<line class="ar" x1="405.0" y1="246" x2="944.0" y2="246" marker-end="url(#ah)"/>
+<text class="lbl" x="675.0" y="240" text-anchor="middle">upload(files, commentId)</text>
+<line class="ar" x1="945.0" y1="286" x2="1214.0" y2="286" marker-end="url(#ah)"/>
+<text class="lbl" x="1080.0" y="280" text-anchor="middle">POST .../attachments (multipart)</text>
+<path class="ar" d="M405.0 318 h34 v22 h-34" fill="none" marker-end="url(#ah)"/>
+<text class="lbl" x="447.0" y="331">сброс формы, toast &quot;Комментарий добавлен&quot;</text>
+<line class="ar" x1="405.0" y1="372" x2="1484.0" y2="372" marker-end="url(#ah)"/>
+<text class="lbl" x="945.0" y="366" text-anchor="middle">posted</text>
+<line class="ar" x1="1485.0" y1="412" x2="1216.0" y2="412" marker-end="url(#ah)"/>
+<text class="lbl" x="1350.0" y="406" text-anchor="middle">silentReload: комментарии, история, события, файлы</text>
+<rect class="note" x="282.0" y="436" width="1056.0" height="28" rx="5"/>
+<text class="nt" x="810.0" y="454" text-anchor="middle">сбой загрузки 0/5xx: комментарий сохранён, файлы - баннер Повторить</text>
+</svg></div>
+<h3>10.6 Опрос уведомлений</h3>
+<div class="svgwrap"><svg class="seq" viewBox="0 0 1480 482" width="1480" role="img" aria-label="Диаграмма последовательности: Таймер (60 с) - NotificationBell - NotificationsState - NotificationsApi - Бэкенд" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ahp"/></marker></defs>
+<line class="lf" x1="135.0" y1="40" x2="135.0" y2="472"/>
+<rect class="actor" x="8.0" y="6" width="254" height="30" rx="6"/>
+<text class="at" x="135.0" y="26" text-anchor="middle">Таймер (60 с)</text>
+<line class="lf" x1="405.0" y1="40" x2="405.0" y2="472"/>
+<rect class="actor" x="278.0" y="6" width="254" height="30" rx="6"/>
+<text class="at" x="405.0" y="26" text-anchor="middle">NotificationBell</text>
+<line class="lf" x1="675.0" y1="40" x2="675.0" y2="472"/>
+<rect class="actor" x="548.0" y="6" width="254" height="30" rx="6"/>
+<text class="at" x="675.0" y="26" text-anchor="middle">NotificationsState</text>
+<line class="lf" x1="945.0" y1="40" x2="945.0" y2="472"/>
+<rect class="actor" x="818.0" y="6" width="254" height="30" rx="6"/>
+<text class="at" x="945.0" y="26" text-anchor="middle">NotificationsApi</text>
+<line class="lf" x1="1215.0" y1="40" x2="1215.0" y2="472"/>
+<rect class="actor" x="1088.0" y="6" width="254" height="30" rx="6"/>
+<text class="at" x="1215.0" y="26" text-anchor="middle">Бэкенд</text>
+<line class="ar" x1="135.0" y1="86" x2="404.0" y2="86" marker-end="url(#ah)"/>
+<text class="lbl" x="270.0" y="80" text-anchor="middle">тик, только если вкладка видна</text>
+<path class="ar" d="M405.0 118 h34 v22 h-34" fill="none" marker-end="url(#ah)"/>
+<text class="lbl" x="447.0" y="131">пропуск, если нет сети (offline)</text>
+<line class="ar" x1="405.0" y1="172" x2="944.0" y2="172" marker-end="url(#ah)"/>
+<text class="lbl" x="675.0" y="166" text-anchor="middle">unreadCount()</text>
+<line class="ar" x1="945.0" y1="212" x2="1214.0" y2="212" marker-end="url(#ah)"/>
+<text class="lbl" x="1080.0" y="206" text-anchor="middle">GET /api/notifications/unread-count</text>
+<line class="ar" x1="1215.0" y1="252" x2="406.0" y2="252" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<text class="lbl" x="810.0" y="246" text-anchor="middle">count</text>
+<line class="ar" x1="405.0" y1="292" x2="674.0" y2="292" marker-end="url(#ah)"/>
+<text class="lbl" x="540.0" y="286" text-anchor="middle">set(userId, count) - бейдж</text>
+<rect class="note" x="282.0" y="316" width="1056.0" height="28" rx="5"/>
+<text class="nt" x="810.0" y="334" text-anchor="middle">клик по колоколу: GET /api/notifications?page=0&amp;size=10</text>
+<line class="ar" x1="405.0" y1="372" x2="674.0" y2="372" marker-end="url(#ah)"/>
+<text class="lbl" x="540.0" y="366" text-anchor="middle">markRead(id)</text>
+<line class="ar" x1="675.0" y1="412" x2="1214.0" y2="412" marker-end="url(#ah)"/>
+<text class="lbl" x="945.0" y="406" text-anchor="middle">POST /api/notifications/{id}/read</text>
+<line class="ar" x1="675.0" y1="452" x2="406.0" y2="452" marker-end="url(#ah)"/>
+<text class="lbl" x="540.0" y="446" text-anchor="middle">refresh() - перечитать счётчик</text>
+</svg></div>
+<h3>10.7 Отчёты и выгрузка</h3>
+<div class="svgwrap"><svg class="seq" viewBox="0 0 1453 476" width="1453" role="img" aria-label="Диаграмма последовательности: Аналитик - ReportsPage - ReportsApiService - Бэкенд - Диск" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ahp"/></marker></defs>
+<line class="lf" x1="132.3" y1="40" x2="132.3" y2="466"/>
+<rect class="actor" x="8.0" y="6" width="248.60000000000002" height="30" rx="6"/>
+<text class="at" x="132.3" y="26" text-anchor="middle">Аналитик</text>
+<line class="lf" x1="396.90000000000003" y1="40" x2="396.90000000000003" y2="466"/>
+<rect class="actor" x="272.6" y="6" width="248.60000000000002" height="30" rx="6"/>
+<text class="at" x="396.90000000000003" y="26" text-anchor="middle">ReportsPage</text>
+<line class="lf" x1="661.5" y1="40" x2="661.5" y2="466"/>
+<rect class="actor" x="537.2" y="6" width="248.60000000000002" height="30" rx="6"/>
+<text class="at" x="661.5" y="26" text-anchor="middle">ReportsApiService</text>
+<line class="lf" x1="926.1000000000001" y1="40" x2="926.1000000000001" y2="466"/>
+<rect class="actor" x="801.8000000000002" y="6" width="248.60000000000002" height="30" rx="6"/>
+<text class="at" x="926.1000000000001" y="26" text-anchor="middle">Бэкенд</text>
+<line class="lf" x1="1190.7" y1="40" x2="1190.7" y2="466"/>
+<rect class="actor" x="1066.4" y="6" width="248.60000000000002" height="30" rx="6"/>
+<text class="at" x="1190.7" y="26" text-anchor="middle">Диск</text>
+<line class="ar" x1="132.3" y1="86" x2="395.90000000000003" y2="86" marker-end="url(#ah)"/>
+<text class="lbl" x="264.6" y="80" text-anchor="middle">период, сравнение (по желанию)</text>
+<line class="ar" x1="396.90000000000003" y1="126" x2="660.5" y2="126" marker-end="url(#ah)"/>
+<text class="lbl" x="529.2" y="120" text-anchor="middle">summary() или compare()</text>
+<line class="ar" x1="661.5" y1="166" x2="925.1000000000001" y2="166" marker-end="url(#ah)"/>
+<text class="lbl" x="793.8000000000001" y="160" text-anchor="middle">GET /api/reports/summary | compare</text>
+<line class="ar" x1="926.1000000000001" y1="206" x2="397.90000000000003" y2="206" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<text class="lbl" x="661.5000000000001" y="200" text-anchor="middle">сводка - таблицы, графики</text>
+<line class="ar" x1="132.3" y1="246" x2="395.90000000000003" y2="246" marker-end="url(#ah)"/>
+<text class="lbl" x="264.6" y="240" text-anchor="middle">Выгрузить в Excel</text>
+<line class="ar" x1="396.90000000000003" y1="286" x2="660.5" y2="286" marker-end="url(#ah)"/>
+<text class="lbl" x="529.2" y="280" text-anchor="middle">export() (blob, silent)</text>
+<line class="ar" x1="661.5" y1="326" x2="925.1000000000001" y2="326" marker-end="url(#ah)"/>
+<text class="lbl" x="793.8000000000001" y="320" text-anchor="middle">GET /api/reports/export</text>
+<line class="ar" x1="926.1000000000001" y1="366" x2="397.90000000000003" y2="366" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<text class="lbl" x="661.5000000000001" y="360" text-anchor="middle">файл + Content-Disposition</text>
+<line class="ar" x1="396.90000000000003" y1="406" x2="1189.7" y2="406" marker-end="url(#ah)"/>
+<text class="lbl" x="793.8000000000001" y="400" text-anchor="middle">saveBlob: имя из заголовка или report_YYYYMMDD_YYYYMMDD.xlsx</text>
+<rect class="note" x="276.6000000000001" y="430" width="769.8000000000001" height="28" rx="5"/>
+<text class="nt" x="661.5000000000001" y="448" text-anchor="middle">ошибка: blob разбирается в JSON, toast с detail</text>
+</svg></div>
+<h3>10.8 Истечение сессии</h3>
+<div class="svgwrap"><svg class="seq" viewBox="0 0 1480 442" width="1480" role="img" aria-label="Диаграмма последовательности: Таймер / запрос - jwt/error - AuthService - Router - Пользователь" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ahp"/></marker></defs>
+<line class="lf" x1="135.0" y1="40" x2="135.0" y2="432"/>
+<rect class="actor" x="8.0" y="6" width="254" height="30" rx="6"/>
+<text class="at" x="135.0" y="26" text-anchor="middle">Таймер / запрос</text>
+<line class="lf" x1="405.0" y1="40" x2="405.0" y2="432"/>
+<rect class="actor" x="278.0" y="6" width="254" height="30" rx="6"/>
+<text class="at" x="405.0" y="26" text-anchor="middle">jwt/error</text>
+<line class="lf" x1="675.0" y1="40" x2="675.0" y2="432"/>
+<rect class="actor" x="548.0" y="6" width="254" height="30" rx="6"/>
+<text class="at" x="675.0" y="26" text-anchor="middle">AuthService</text>
+<line class="lf" x1="945.0" y1="40" x2="945.0" y2="432"/>
+<rect class="actor" x="818.0" y="6" width="254" height="30" rx="6"/>
+<text class="at" x="945.0" y="26" text-anchor="middle">Router</text>
+<line class="lf" x1="1215.0" y1="40" x2="1215.0" y2="432"/>
+<rect class="actor" x="1088.0" y="6" width="254" height="30" rx="6"/>
+<text class="at" x="1215.0" y="26" text-anchor="middle">Пользователь</text>
+<rect class="note" x="12.0" y="70" width="1326.0" height="28" rx="5"/>
+<text class="nt" x="675.0" y="88" text-anchor="middle">Путь А: срок expiresAt истёк (setTimeout)</text>
+<line class="ar" x1="135.0" y1="126" x2="674.0" y2="126" marker-end="url(#ah)"/>
+<text class="lbl" x="405.0" y="120" text-anchor="middle">logout(reason: expired)</text>
+<rect class="note" x="12.0" y="150" width="1326.0" height="28" rx="5"/>
+<text class="nt" x="675.0" y="168" text-anchor="middle">Путь Б: сервер ответил 401</text>
+<line class="ar" x1="135.0" y1="206" x2="404.0" y2="206" marker-end="url(#ah)"/>
+<text class="lbl" x="270.0" y="200" text-anchor="middle">401 (токен совпадает с текущим)</text>
+<line class="ar" x1="405.0" y1="246" x2="674.0" y2="246" marker-end="url(#ah)"/>
+<text class="lbl" x="540.0" y="240" text-anchor="middle">logout(expired или unauthorized)</text>
+<path class="ar" d="M675.0 278 h34 v22 h-34" fill="none" marker-end="url(#ah)"/>
+<text class="lbl" x="717.0" y="291">clearSession: storage, токен, user</text>
+<line class="ar" x1="675.0" y1="332" x2="1214.0" y2="332" marker-end="url(#ah)"/>
+<text class="lbl" x="945.0" y="326" text-anchor="middle">toast &quot;Сессия истекла. Войдите снова.&quot;</text>
+<line class="ar" x1="675.0" y1="372" x2="944.0" y2="372" marker-end="url(#ah)"/>
+<text class="lbl" x="810.0" y="366" text-anchor="middle">/login?returnUrl=текущий адрес</text>
+<line class="ar" x1="1215.0" y1="412" x2="946.0" y2="412" marker-end="url(#ah)"/>
+<text class="lbl" x="1080.0" y="406" text-anchor="middle">снова вошёл - возврат на ту же страницу</text>
+</svg></div>
+
+<h2 id="s11">11. Статусы заявки и переходы</h2>
+<p>Статусы: <b>Новая</b> (NEW), <b>В работе</b> (IN_PROGRESS), <b>Ожидание заявителя</b> (AWAITING_REQUESTER), <b>Решена</b> (RESOLVED), <b>Закрыта</b> (CLOSED), <b>Отменена</b> (CANCELLED). Диаграмма собрана из таблицы действий на странице заявки; в каждом случае сервер дополнительно решает через <code>allowedTransitions</code>, что разрешено именно сейчас.</p>
+<div class="svgwrap"><svg viewBox="0 0 900 385" width="900" role="img" aria-label="Диаграмма статусов заявки" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ahp"/></marker></defs><rect class="bx st" x="30" y="140" width="150" height="50" rx="8"/><text class="bt b" x="105.0" y="161.0" text-anchor="middle">Новая</text><text class="bt" x="105.0" y="177.0" text-anchor="middle">NEW</text><rect class="bx st" x="270" y="140" width="150" height="50" rx="8"/><text class="bt b" x="345.0" y="161.0" text-anchor="middle">В работе</text><text class="bt" x="345.0" y="177.0" text-anchor="middle">IN_PROGRESS</text><rect class="bx st" x="270" y="20" width="150" height="50" rx="8"/><text class="bt b" x="345.0" y="41.0" text-anchor="middle">Ожидание заявителя</text><text class="bt" x="345.0" y="57.0" text-anchor="middle">AWAITING_REQUESTER</text><rect class="bx st" x="510" y="140" width="150" height="50" rx="8"/><text class="bt b" x="585.0" y="161.0" text-anchor="middle">Решена</text><text class="bt" x="585.0" y="177.0" text-anchor="middle">RESOLVED</text><rect class="bx st ok" x="730" y="140" width="150" height="50" rx="8"/><text class="bt b" x="805.0" y="161.0" text-anchor="middle">Закрыта</text><text class="bt" x="805.0" y="177.0" text-anchor="middle">CLOSED</text><rect class="bx st bad" x="270" y="270" width="150" height="50" rx="8"/><text class="bt b" x="345.0" y="291.0" text-anchor="middle">Отменена</text><text class="bt" x="345.0" y="307.0" text-anchor="middle">CANCELLED</text><line class="ar" x1="180" y1="165" x2="270" y2="165" marker-end="url(#ah)"/><text class="lbl" x="225" y="157" text-anchor="middle">принять</text><line class="ar" x1="420" y1="165" x2="510" y2="165" marker-end="url(#ah)"/><text class="lbl" x="465" y="157" text-anchor="middle">решить</text><line class="ar" x1="660" y1="165" x2="730" y2="165" marker-end="url(#ah)"/><text class="lbl" x="695" y="157" text-anchor="middle">закрыть</text><line class="ar" x1="340" y1="140" x2="340" y2="70" marker-end="url(#ah)"/><text class="lbl" x="348" y="110">запросить уточнение</text><line class="ar" x1="300" y1="70" x2="300" y2="140" marker-end="url(#ah)"/><text class="lbl" x="292" y="110" text-anchor="end">возобновить</text><path class="ar" d="M570 190 V235 H390 V190" fill="none" marker-end="url(#ah)"/><text class="lbl" x="480" y="228" text-anchor="middle">не решена / вернуть в работу</text><line class="ar" x1="300" y1="190" x2="300" y2="270" marker-end="url(#ah)"/><text class="lbl" x="292" y="240" text-anchor="end">отменить</text><path class="ar" d="M105 190 V295 H270" fill="none" marker-end="url(#ah)"/><text class="lbl" x="110" y="288" text-anchor="start">отозвать / отменить</text><text class="lbl" x="30" y="350">Составные действия: "Решить сразу" - Новая, В работе, Решена (2 запроса); "Принять и запросить уточнение" - Новая, В работе, Ожидание;</text><text class="lbl" x="30" y="370">"Закрыть без ответа" - Ожидание, В работе, Решена, Закрыта (3 запроса).</text></svg></div>
+<div class="tw"><table class=""><thead><tr><th>Действие (кнопка)</th><th>Из статуса</th><th>Кто</th><th>Результат</th></tr></thead><tbody><tr><td>Принять в работу</td><td>Новая</td><td>сотрудники (OPERATOR, EXECUTOR, ADMIN)</td><td>В работе</td></tr><tr><td>Решить сразу</td><td>Новая</td><td>сотрудники</td><td>В работе, затем Решена (нужно описание решения)</td></tr><tr><td>Принять и запросить уточнение</td><td>Новая</td><td>сотрудники</td><td>В работе, затем Ожидание (нужен комментарий)</td></tr><tr><td>Отозвать заявку</td><td>Новая</td><td>заявитель</td><td>Отменена</td></tr><tr><td>Отменить</td><td>Новая, В работе</td><td>OPERATOR, ADMIN</td><td>Отменена (комментарий обязателен)</td></tr><tr><td>Отметить решенной</td><td>В работе</td><td>сотрудники</td><td>Решена (нужно решение)</td></tr><tr><td>Запросить уточнение</td><td>В работе</td><td>сотрудники</td><td>Ожидание заявителя</td></tr><tr><td>Возобновить работу</td><td>Ожидание заявителя</td><td>сотрудники</td><td>В работе</td></tr><tr><td>Закрыть без ответа</td><td>Ожидание заявителя</td><td>OPERATOR, ADMIN</td><td>В работе, Решена, Закрыта (три шага)</td></tr><tr><td>Подтвердить решение</td><td>Решена</td><td>заявитель</td><td>Закрыта</td></tr><tr><td>Проблема не решена</td><td>Решена</td><td>заявитель</td><td>В работе (комментарий обязателен)</td></tr><tr><td>Закрыть</td><td>Решена</td><td>OPERATOR, ADMIN</td><td>Закрыта</td></tr><tr><td>Вернуть в работу</td><td>Решена</td><td>OPERATOR, ADMIN</td><td>В работе (комментарий обязателен)</td></tr><tr><td>Эскалировать</td><td>любой, если <code>permissions.canEscalate</code></td><td>по правам с сервера</td><td>отдельный запрос (POST .../escalate), комментарий обязателен</td></tr></tbody></table></div>
+<p>Автозакрытие решённых заявок настраивается на сервере (в разделе «SLA и приоритеты» есть параметр «автозакрытие, рабочих дней»); фронтенд лишь показывает дату <code>autoCloseAt</code> в «Деталях».</p>
+
+<h2 id="s12">12. Мок-режим и как запускать</h2>
+<p><b>Мок-бэкенд (mock backend)</b> - «бутафорский сервер», живущий прямо в браузере. Он ловит запросы к <code>/api/...</code> на самом конце цепочки перехватчиков и отвечает по тем же правилам, что настоящий (роли, SLA, уведомления, даже Excel-выгрузка), используя демо-данные. Зачем: показывать интерфейс и гонять тесты без настоящего сервера. Данные живут в браузере (sessionStorage, ключ <code>hd.mock.db.v4</code>) и не уходят на сервер; вверху показывается баннер «Демо-режим» с кнопкой «Сбросить данные».</p>
+<h3>Команды (<code>npm run ...</code>)</h3>
+<div class="tw"><table class=""><thead><tr><th>Команда</th><th>Что делает</th></tr></thead><tbody><tr><td><code>start</code></td><td><code>ng serve</code>: локальный сервер разработки, запросы <code>/api</code> идут через прокси на <code>http://localhost:8080</code> (настоящий бэкенд)</td></tr><tr><td><code>start:mock</code></td><td>то же, но с мок-бэкендом и без прокси - сервер не нужен</td></tr><tr><td><code>build</code> / <code>build:mock</code></td><td>продуктовая сборка / сборка с мок-бэкендом</td></tr><tr><td><code>watch</code></td><td>сборка с пересборкой при изменениях</td></tr><tr><td><code>test</code>, <code>test:watch</code>, <code>test:coverage</code></td><td>модульные тесты (Vitest), с наблюдением, с покрытием (порог по строкам 60)</td></tr><tr><td><code>lint</code></td><td>ESLint + Stylelint + проверка Prettier</td></tr><tr><td><code>format</code></td><td>автоформатирование</td></tr><tr><td><code>e2e</code></td><td>Playwright; по умолчанию - против мок-сборки на порту 4300, режим <code>E2E_TARGET=integration</code> - против реального адреса</td></tr><tr><td><code>icons</code></td><td>собирает SVG-спрайт иконок (<code>public/icons/sprite.svg</code>; готовый файл уже в репозитории, обычная сборка его не создаёт)</td></tr><tr><td><code>check:tokens</code></td><td>проверка контрастности цветов</td></tr><tr><td><code>verify</code></td><td>lint + check:tokens + test + build одним махом</td></tr></tbody></table></div>
+<h3>Демо-доступ в мок-режиме</h3>
+<p>Пароль для всех демо-учётных записей: <code>Demo2026</code>. Логины: <code>admin</code>, <code>operator</code>, <code>exec.net</code>, <code>analyst</code>, <code>user</code>, <code>newbie</code> (на странице входа в мок-режиме есть такая подсказка). Это только тестовые данные мока.</p>
+<h3>Управление моком из консоли браузера</h3>
+<p>Объект <code>window.hdMock</code> (только в mock-сборке): <code>reset</code> (сбросить данные), <code>offline</code> (имитировать отсутствие сети), <code>setLatency</code> (задержка ответов, по умолчанию 150-400 мс), <code>failNext</code> (заставить следующий запрос упасть с нужным кодом), <code>setTokenTtl</code> (срок жизни токена), <code>dump</code>. В продуктовой сборке мока нет - это проверяется тестом по специальной метке в бандле.</p>
+<h3>Сборки в одной таблице</h3>
+<div class="tw"><table class=""><thead><tr><th>Конфигурация</th><th>Мок</th><th>Маршрут <code>/dev/ui</code></th><th>Прокси на :8080</th></tr></thead><tbody><tr><td>production (по умолчанию для <code>ng build</code>)</td><td>нет</td><td>нет</td><td>нет (адрес <code>/api</code> того же сайта; раздаёт nginx)</td></tr><tr><td>development (по умолчанию для <code>ng serve</code>)</td><td>нет</td><td>да</td><td>да</td></tr><tr><td>mock</td><td>да</td><td>да</td><td>нет</td></tr></tbody></table></div>
+<p>Бюджеты размера: стартовый бандл предупреждение при 500 КБ, ошибка при 800 КБ; стили компонента 6/8 КБ.</p>
+
+<h2 id="s13">13. Глоссарий</h2>
+<dl>
+<dt>Standalone-компонент</dt><dd>Компонент Angular, который сам указывает свои зависимости и не требует отдельного модуля (NgModule). Весь проект на них.</dd>
+<dt>Компонент</dt><dd>Кусочек интерфейса: HTML-шаблон + стили + логика (например, колокол уведомлений).</dd>
+<dt>Сервис / Dependency Injection</dt><dd>Сервис - класс с общей логикой (например AuthService). «Внедрение зависимостей» - Angular сам выдаёт компоненту нужный сервис, который тот запросил через <code>inject()</code>.</dd>
+<dt>Провайдер</dt><dd>Запись «что и как создавать» для внедрения зависимостей; перечислены в <code>app.config.ts</code>.</dd>
+<dt>Signal (сигнал), computed</dt><dd>Реактивное значение: при изменении автоматически обновляет интерфейс. Computed - значение «по формуле» из других сигналов.</dd>
+<dt>OnPush</dt><dd>Режим экономной перерисовки: компонент обновляется лишь при реальных изменениях входных данных или сигналов.</dd>
+<dt>RxJS, Observable</dt><dd>Библиотека потоков: ответ сервера или таймер приходит как «поток», на который можно подписаться и преобразовывать (<code>switchMap</code> - отменить старый запрос при новом; <code>forkJoin</code> - дождаться нескольких запросов сразу; <code>debounce</code> - подождать паузу в вводе).</dd>
+<dt>Subject</dt><dd>Поток, в который можно вручную «отправить» событие (например «обнови счётчик»).</dd>
+<dt>Router, маршрут</dt><dd>Механизм «адрес -> страница».</dd>
+<dt>Lazy route (ленивый маршрут)</dt><dd>Код страницы скачивается только при первом переходе на неё.</dd>
+<dt>Guard (страж)</dt><dd>Функция, пускающая или не пускающая на маршрут. <code>canActivate</code> - при входе, <code>canDeactivate</code> - при уходе.</dd>
+<dt>Interceptor (перехватчик)</dt><dd>Функция, через которую проходят все HTTP-запросы и ответы.</dd>
+<dt>AppInitializer</dt><dd>Задача, которую Angular выполняет до показа первой страницы.</dd>
+<dt>Mock backend</dt><dd>Имитация сервера внутри браузера для демо и тестов.</dd>
+<dt>JWT, Bearer-токен</dt><dd>Подписанная строка-пропуск, выдаётся при входе; передаётся в заголовке <code>Authorization: Bearer ...</code>.</dd>
+<dt>Polling (опрос)</dt><dd>Периодический повтор запроса для обновления данных.</dd>
+<dt>Toast (тост, snackbar)</dt><dd>Короткое всплывающее сообщение внизу экрана.</dd>
+<dt>ApiProblem</dt><dd>Формат ошибки сервера: код, описание, ошибки по полям, traceId.</dd>
+<dt>traceId</dt><dd>Номер запроса для разбора ошибки в логах сервера.</dd>
+<dt>Optimistic locking (version)</dt><dd>Защита от одновременных правок: сервер сравнивает номер версии и при несовпадении отвечает 409.</dd>
+<dt>SLA</dt><dd>Соглашение об уровне обслуживания: срок реакции и решения заявки; состояния OK, WARNING, BREACHED, MET.</dd>
+<dt>Silent-запрос</dt><dd>Запрос с флагом «не показывай тост при ошибке» (фоновые обновления).</dd>
+<dt>returnUrl</dt><dd>Параметр адреса «куда вернуться после входа».</dd>
+<dt>Shell (оболочка)</dt><dd>Общая рамка страницы: шапка и меню.</dd>
+<dt>Proxy (прокси разработки)</dt><dd>Правило dev-сервера: запросы <code>/api</code> пересылаются на <code>localhost:8080</code>.</dd>
+<dt>File replacement</dt><dd>Подмена одного файла другим при сборке (так включается мок).</dd>
+<dt>ECharts</dt><dd>Библиотека графиков.</dd>
+<dt>Vitest, Playwright, axe</dt><dd>Модульные тесты; браузерные сквозные тесты; автоматическая проверка доступности.</dd>
+<dt>SVG-спрайт</dt><dd>Один файл со всеми иконками, из которого берутся нужные.</dd>
+<dt>Query-параметры</dt><dd>Часть адреса после «?»: здесь хранят фильтры списков и отчётов.</dd>
+</dl>
+
+<h2 id="s14">14. Где искать, если нужно изменить...</h2>
+<p>Пути указаны от <code>src/app</code>, если не сказано иное.</p>
+<div class="tw"><table class=""><thead><tr><th>Хочу изменить</th><th>Куда смотреть</th></tr></thead><tbody><tr><td>Добавить / поменять маршрут</td><td><code>app.routes.ts</code>; вложенные: <code>features/tickets/tickets.routes.ts</code>, <code>features/admin/admin.routes.ts</code></td></tr><tr><td>Кому что доступно (роли)</td><td><code>core/auth/access.ts</code> (списки ролей, стартовые адреса), <code>core/auth/auth.guards.ts</code></td></tr><tr><td>Пункты бокового меню</td><td><code>shared/ui/app-shell/nav-items.ts</code></td></tr><tr><td>Шапку, меню пользователя, горячие клавиши</td><td><code>shared/ui/app-shell/</code> (<code>app-shell.ts</code>, <code>shortcuts.ts</code>)</td></tr><tr><td>Адрес или метод запроса к серверу</td><td><code>core/api/*-api.service.ts</code>; типы - <code>core/api/models.ts</code>, <code>admin-models.ts</code></td></tr><tr><td>Как добавляется токен</td><td><code>core/http/jwt.interceptor.ts</code></td></tr><tr><td>Тексты и поведение при ошибках HTTP</td><td><code>core/http/error.interceptor.ts</code>, <code>core/api/api-problem.ts</code></td></tr><tr><td>Вход, срок сессии, выход, синхронизация вкладок</td><td><code>core/auth/auth.service.ts</code>, <code>token-storage.ts</code>, <code>return-url.ts</code></td></tr><tr><td>Правила пароля</td><td><code>core/auth/password-policy.ts</code></td></tr><tr><td>Фильтры и виды списка заявок</td><td><code>features/tickets/list/</code> (<code>ticket-list-url.ts</code>, <code>ticket-filters.ts</code>)</td></tr><tr><td>Форму создания заявки, черновик</td><td><code>features/tickets/create/ticket-create.page.ts</code>, <code>core/drafts/</code></td></tr><tr><td>Кнопки действий и переходы статусов</td><td><code>features/tickets/detail/actions/ticket-actions.ts</code>, <code>action-runner.ts</code></td></tr><tr><td>Карточку заявки, ленту, комментарии</td><td><code>features/tickets/detail/</code>, <code>comment-composer.ts</code></td></tr><tr><td>Подписи и цвета статусов, приоритетов, ролей</td><td><code>shared/format/labels.ts</code></td></tr><tr><td>Правила загрузки файлов (5 шт., 10 МБ, расширения)</td><td><code>shared/files/file-rules.ts</code></td></tr><tr><td>Период опроса уведомлений</td><td><code>shared/ui/notification-bell/notification-bell.ts</code> (<code>POLL_MS</code>)</td></tr><tr><td>Период опроса списка и карточки</td><td><code>ticket-list.page.ts</code> (<code>REFRESH_MS</code>), <code>ticket-detail.page.ts</code> (<code>POLL_PERIOD_MS</code>)</td></tr><tr><td>Тосты, диалог подтверждения</td><td><code>shared/notify/</code>, <code>shared/ui/confirm-dialog/</code></td></tr><tr><td>Дашборд и графики</td><td><code>features/analytics/</code> (<code>chart-options.ts</code>), <code>shared/ui/chart/</code></td></tr><tr><td>Отчёты и выгрузка</td><td><code>features/reports/</code>, <code>report-export-button.ts</code></td></tr><tr><td>Админские страницы</td><td><code>features/admin/&lt;раздел&gt;/</code></td></tr><tr><td>Цвета, отступы, тёмная тема</td><td><code>src/styles/_tokens.scss</code>, <code>_material-theme.scss</code>, <code>core/theme/</code></td></tr><tr><td>Настройки старта (локаль, формат дат)</td><td><code>app.config.ts</code></td></tr><tr><td>Адрес бэкенда в разработке</td><td><code>proxy.conf.json</code> (в корне <code>frontend</code>)</td></tr><tr><td>Настройки сборки и бюджеты</td><td><code>angular.json</code></td></tr><tr><td>Поведение мок-сервера, демо-данные</td><td><code>src/mocks/</code> (<code>handlers/</code>, <code>rules/</code>, <code>seed/</code>), переключатели - <code>src/environments/</code></td></tr><tr><td>Тесты e2e</td><td><code>e2e/</code> (<code>playwright.config.ts</code> в корне)</td></tr></tbody></table></div>
+<p style="margin-top:3em;color:var(--muted);font-size:14px">Документ составлен по анализу исходников проекта; корень проекта: <code>frontend/</code> (Angular 21.2, standalone, signals).</p>
+
+</main>
+</div>
+</body>
+</html>
