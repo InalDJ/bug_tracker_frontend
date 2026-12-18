@@ -1,0 +1,137 @@
+<hd-page-header title="Аналитика">
+  <hd-report-export-button actions [query]="query()" />
+</hd-page-header>
+
+<div class="hd-panel toolbar">
+  <hd-period-picker [value]="urlState().period" (valueChange)="onPeriod($event)" />
+  <mat-form-field class="step">
+    <mat-label>Шаг</mat-label>
+    <mat-select [value]="query().granularity" (selectionChange)="onGranularity($event.value)">
+      @for (option of granularities; track option.id) {
+        <mat-option [value]="option.id">{{ option.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</div>
+
+<ng-template #dataTable let-model>
+  <table>
+    <thead>
+      <tr>
+        @for (column of model.columns; track column.id) {
+          <th scope="col">{{ column.label }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of model.rows; track row.key) {
+        <tr>
+          <th scope="row">{{ row.header.text }}</th>
+          @for (cell of row.cells; track $index) {
+            <td>{{ cell.text }}</td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</ng-template>
+
+@if (problem(); as error) {
+  <hd-error-state [problem]="error" (retry)="reload.next()" />
+} @else if (view(); as v) {
+  <hd-kpi-list [items]="v.kpis" />
+
+  <div class="charts">
+    <hd-chart-card class="span-2" heading="Динамика" [empty]="v.dynamics.empty">
+      @if (!v.dynamics.empty) {
+        <ul chartLegend class="legend">
+          <li><span class="key key-created" aria-hidden="true"></span>Поступило</li>
+          <li><span class="key key-closed" aria-hidden="true"></span>Закрыто</li>
+        </ul>
+      }
+      @if (!v.dynamics.empty) {
+        <hd-chart chartBody [option]="v.dynamics.option" [label]="v.dynamics.label" />
+      }
+      <div chartTable>
+        <ng-container *ngTemplateOutlet="dataTable; context: { $implicit: v.dynamics.table }" />
+      </div>
+    </hd-chart-card>
+
+    <hd-chart-card heading="SLA" emptyText="Нет закрытых заявок за период" [empty]="v.sla.empty">
+      @if (!v.sla.empty) {
+        <div chartBody class="ring-body">
+          <div class="ring">
+            <hd-chart [option]="v.sla.option" [label]="v.sla.label" />
+            <span class="centre">{{ v.sla.percent }}</span>
+          </div>
+          <ul class="legend">
+            <li class="chip">
+              <mat-icon svgIcon="check_circle" aria-hidden="true" />В срок: {{ v.sla.met }}
+            </li>
+            <li class="chip" [class.danger]="v.sla.over">
+              <mat-icon svgIcon="error" aria-hidden="true" />С нарушением: {{ v.sla.breached }}
+            </li>
+          </ul>
+          <p class="muted">Нарушена реакция: {{ v.sla.responseBreached }}</p>
+        </div>
+      }
+      <div chartTable>
+        <ng-container *ngTemplateOutlet="dataTable; context: { $implicit: v.sla.table }" />
+      </div>
+    </hd-chart-card>
+
+    <hd-chart-card class="span-2" heading="По категориям" [empty]="v.category.empty">
+      @if (!v.category.empty) {
+        <hd-chart chartBody [option]="v.category.option" [label]="labels.category" />
+      }
+      <div chartTable>
+        <ng-container *ngTemplateOutlet="dataTable; context: { $implicit: v.category.table }" />
+      </div>
+    </hd-chart-card>
+
+    <hd-chart-card heading="По статусам" [empty]="v.status.empty">
+      @if (!v.status.empty) {
+        <div chartBody class="ring-body">
+          <hd-chart [option]="v.status.option" [label]="labels.status" />
+          <ul class="legend">
+            @for (row of v.status.legend; track row.status) {
+              <li><hd-status-badge [status]="row.status" />: {{ row.count }}</li>
+            }
+          </ul>
+        </div>
+      }
+      <div chartTable>
+        <ng-container *ngTemplateOutlet="dataTable; context: { $implicit: v.status.table }" />
+      </div>
+    </hd-chart-card>
+
+    <hd-chart-card heading="По приоритетам" [empty]="v.priority.empty">
+      @if (!v.priority.empty) {
+        <hd-chart chartBody [option]="v.priority.option" [label]="labels.priority" />
+      }
+      <div chartTable>
+        <ng-container *ngTemplateOutlet="dataTable; context: { $implicit: v.priority.table }" />
+      </div>
+    </hd-chart-card>
+
+    <section class="hd-panel assignees span-2" aria-labelledby="assignees-title">
+      <h2 id="assignees-title">По исполнителям</h2>
+      @if (v.assignees.rows.length) {
+        <div class="scroll" tabindex="0" role="group" aria-labelledby="assignees-title">
+          <ng-container *ngTemplateOutlet="dataTable; context: { $implicit: v.assignees }" />
+        </div>
+      } @else {
+        <p class="muted">Нет назначенных заявок за период</p>
+      }
+    </section>
+  </div>
+} @else {
+  <div class="loading" aria-busy="true">
+    <div class="hd-panel block"><hd-skeleton [lines]="2" height="2rem" /></div>
+    <div class="charts">
+      @for (block of [1, 2, 3, 4]; track block) {
+        <div class="hd-panel block"><hd-skeleton [lines]="6" /></div>
+      }
+    </div>
+  </div>
+}

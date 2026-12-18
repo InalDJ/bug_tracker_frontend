@@ -1,0 +1,82 @@
+<hd-page-header [title]="requester() ? 'Мои заявки' : 'Заявки'">
+  @if (updated(); as when) {
+    <span actions class="updated">Обновлено {{ when }}</span>
+  }
+  <button actions matIconButton type="button" aria-label="Обновить" (click)="reload()">
+    <mat-icon svgIcon="refresh" aria-hidden="true" />
+  </button>
+  <a actions matButton="filled" routerLink="/tickets/new">
+    <mat-icon svgIcon="add" aria-hidden="true" />
+    Создать заявку
+  </a>
+</hd-page-header>
+
+<div class="hd-panel controls">
+  <nav class="views" aria-label="Представления">
+    @for (view of views(); track view.id) {
+      <a
+        [routerLink]="[]"
+        [queryParams]="view.params"
+        [attr.aria-current]="view.id === state().view ? 'page' : null"
+      >
+        {{ view.label }}
+        @if (view.count !== null) {
+          <span class="count hd-num">{{ view.count }}</span>
+        }
+      </a>
+    }
+  </nav>
+  <hd-ticket-filters
+    [state]="state()"
+    [role]="role()"
+    (filtersChange)="onFilters($event)"
+    (jump)="openTicket($event)"
+  />
+</div>
+
+<div #results class="hd-panel results" tabindex="-1">
+  @let current = result();
+  @if (current.status === 'loading' && current.page) {
+    <mat-progress-bar class="progress" mode="indeterminate" aria-label="Загрузка заявок" />
+  }
+  @if (current.status === 'error' && current.problem) {
+    <hd-error-state class="pad" [problem]="current.problem" (retry)="reload()" />
+  } @else if (current.page; as page) {
+    @if (page.content.length) {
+      @if (mobile()) {
+        <hd-ticket-cards [tickets]="page.content" [listUrl]="listUrl()" />
+      } @else {
+        <hd-ticket-table
+          [tickets]="page.content"
+          [requester]="requester()"
+          [sortBy]="state().sortBy"
+          [sortDir]="state().sortDir"
+          [listUrl]="listUrl()"
+          (sortChange)="onSort($event)"
+        />
+      }
+    } @else if (filtered()) {
+      <hd-empty-state icon="search_off" title="Ничего не найдено" text="По выбранным фильтрам заявок нет.">
+        <button matButton="outlined" type="button" (click)="resetFilters()">Сбросить фильтры</button>
+      </hd-empty-state>
+    } @else if (requester() && page.totalElements === 0) {
+      <hd-empty-state icon="inbox" title="У вас пока нет заявок">
+        <a matButton="outlined" routerLink="/tickets/new">Создать заявку</a>
+      </hd-empty-state>
+    } @else {
+      <hd-empty-state icon="inbox" title="Заявок нет" text="В этом представлении пока пусто." />
+    }
+    @if (page.totalElements > 0) {
+      <mat-paginator
+        aria-label="Страницы списка заявок"
+        [length]="page.totalElements"
+        [pageIndex]="state().page"
+        [pageSize]="state().size"
+        [pageSizeOptions]="pageSizes"
+        (page)="onPage($event)"
+      />
+    }
+  } @else {
+    <hd-skeleton class="pad" [lines]="6" height="2.5rem" />
+  }
+</div>

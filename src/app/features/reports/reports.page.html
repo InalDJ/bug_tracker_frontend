@@ -1,0 +1,53 @@
+<hd-page-header title="Отчеты">
+  <hd-report-export-button actions [query]="query()" />
+</hd-page-header>
+
+<div class="hd-panel toolbar">
+  <div class="row">
+    <hd-period-picker [value]="urlState().period" (valueChange)="onPeriod($event)" />
+    <mat-form-field class="step" subscriptSizing="dynamic">
+      <mat-label>Шаг</mat-label>
+      <mat-select [value]="query().granularity" (selectionChange)="onGranularity($event.value)">
+        @for (option of granularities; track option.id) {
+          <mat-option [value]="option.id">{{ option.label }}</mat-option>
+        }
+      </mat-select>
+      <mat-hint>Шаг влияет на таблицу «Динамика»</mat-hint>
+    </mat-form-field>
+  </div>
+  <mat-slide-toggle [checked]="urlState().compare !== null" (change)="onCompareToggle($event.checked)">
+    Сравнить с периодом
+  </mat-slide-toggle>
+  @if (urlState().compare; as compare) {
+    <div class="row">
+      <hd-period-picker
+        label="Период сравнения"
+        [presets]="false"
+        [value]="compare"
+        (valueChange)="onCompare($event)"
+      />
+      <button matButton type="button" (click)="onCompareToggle(true)">Предыдущий период</button>
+    </div>
+  }
+</div>
+
+<p class="caption">{{ caption() }}</p>
+
+@if (problem(); as error) {
+  <hd-error-state [problem]="error" (retry)="reload.next()" />
+} @else if (sections(); as list) {
+  @for (section of list; track section.id) {
+    <section class="hd-panel report" [attr.aria-labelledby]="'report-' + section.id">
+      <h2 [id]="'report-' + section.id">{{ section.title }}</h2>
+      <hd-report-table
+        [labelledBy]="'report-' + section.id"
+        [model]="section.model"
+        [sortable]="section.sortable"
+      />
+    </section>
+  }
+} @else {
+  <div class="hd-panel report" aria-busy="true">
+    <hd-skeleton [lines]="8" />
+  </div>
+}

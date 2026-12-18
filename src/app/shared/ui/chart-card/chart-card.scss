@@ -1,0 +1,92 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.card {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: var(--space-4);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+h2 {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+
+.empty {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.data-table {
+  font-size: var(--font-size-sm);
+
+  summary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 2.75rem;
+    cursor: pointer;
+    color: var(--color-primary);
+  }
+}
+
+// stylelint-disable selector-pseudo-element-no-unknown -- Angular ::ng-deep
+:host .data-table {
+  ::ng-deep table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  ::ng-deep th,
+  ::ng-deep td {
+    padding: var(--space-2);
+    border-bottom: 1px solid var(--color-border);
+    text-align: left;
+  }
+
+  ::ng-deep th {
+    color: var(--color-text-muted);
+    font-weight: 600;
+  }
+
+  ::ng-deep thead th {
+    vertical-align: bottom;
+  }
+
+  ::ng-deep tbody th[scope='row'] {
+    position: sticky;
+    inset-inline-start: 0;
+    background: var(--color-surface);
+  }
+
+  ::ng-deep td,
+  ::ng-deep thead th:not(:first-child) {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .scroll:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}
+// stylelint-enable selector-pseudo-element-no-unknown
+
+.scroll {
+  overflow-x: auto;
+}

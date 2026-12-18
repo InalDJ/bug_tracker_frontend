@@ -1,0 +1,57 @@
+<button
+  matButton
+  type="button"
+  class="bell"
+  [matMenuTriggerFor]="menu"
+  (menuOpened)="load()"
+  [attr.aria-label]="label()"
+>
+  <mat-icon svgIcon="notifications" aria-hidden="true" />
+  @if (count() > 0) {
+    <span class="count" aria-hidden="true">{{ countText() }}</span>
+  }
+</button>
+
+<mat-menu #menu="matMenu" xPosition="before" class="hd-notifications-menu" aria-label="Уведомления">
+  <ng-template matMenuContent>
+    @let view = panel();
+    @if (view.status === 'loading') {
+      <button mat-menu-item type="button" disabled>Загрузка…</button>
+    } @else if (view.status === 'error') {
+      <button mat-menu-item type="button" (click)="$event.stopPropagation(); load()">
+        Не удалось загрузить. Повторить
+      </button>
+    } @else {
+      @for (n of view.items; track n.id) {
+        <a
+          mat-menu-item
+          [routerLink]="n.ticketId === null ? ['/notifications'] : ['/tickets', n.ticketId]"
+          (click)="open(n)"
+        >
+          <span class="title" [class.title--unread]="!n.readAt">
+            @if (!n.readAt) {
+              <span class="hd-notification-dot" aria-hidden="true"></span>
+            }
+            <span>{{ n.title }}</span>
+            @if (!n.readAt) {
+              <span class="hd-visually-hidden">, непрочитано</span>
+            }
+          </span>
+          <span class="meta">
+            @if (n.ticketNumber) {
+              <span>№ {{ n.ticketNumber }}</span>
+            }
+            <hd-relative-time [value]="n.createdAt" />
+          </span>
+        </a>
+      } @empty {
+        <button mat-menu-item type="button" disabled>Уведомлений нет</button>
+      }
+    }
+    <hr />
+    <button mat-menu-item type="button" [disabled]="!state.unread()" (click)="markAll()">
+      Отметить все прочитанными
+    </button>
+    <a mat-menu-item routerLink="/notifications">Все уведомления</a>
+  </ng-template>
+</mat-menu>

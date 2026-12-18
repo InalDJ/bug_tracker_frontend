@@ -1,0 +1,68 @@
+<h2 mat-dialog-title>Классификация</h2>
+<mat-dialog-content>
+  @if (error(); as message) {
+    <hd-inline-alert tone="danger">{{ message }}</hd-inline-alert>
+  }
+  <form [formGroup]="form">
+    @if (categoriesFailed()) {
+      <hd-inline-alert tone="warning">Категории не загрузились</hd-inline-alert>
+    } @else {
+      <hd-category-select
+        label="Категория"
+        [categories]="categories()"
+        [control]="form.controls.categoryId"
+      />
+    }
+
+    <p id="hd-priority-mode">Способ задания приоритета</p>
+    <mat-radio-group formControlName="mode" aria-labelledby="hd-priority-mode">
+      <mat-radio-button value="matrix">По матрице</mat-radio-button>
+      <mat-radio-button value="manual">Вручную</mat-radio-button>
+    </mat-radio-group>
+
+    @if (mode() === 'matrix') {
+      <mat-form-field>
+        <mat-label>Воздействие</mat-label>
+        <mat-select formControlName="impact" required>
+          @for (level of levels; track level) {
+            <mat-option [value]="level">{{ impactLabel[level] }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>{{ form.controls.impact.errors?.['server'] ?? 'Выберите воздействие' }}</mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Срочность</mat-label>
+        <mat-select formControlName="urgency" required>
+          @for (level of levels; track level) {
+            <mat-option [value]="level">{{ urgencyLabel[level] }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>{{ form.controls.urgency.errors?.['server'] ?? 'Выберите срочность' }}</mat-error>
+      </mat-form-field>
+      @if (matrixFailed()) {
+        <p>Приоритет будет рассчитан после сохранения</p>
+      } @else if (preview(); as priority) {
+        <p class="preview">
+          Приоритет по матрице:
+          <hd-priority-badge [priority]="priority" />
+        </p>
+      }
+    } @else {
+      <mat-form-field>
+        <mat-label>Приоритет</mat-label>
+        <mat-select formControlName="priority">
+          @for (priority of priorities; track priority) {
+            <mat-option [value]="priority">{{ priorityMeta[priority].label }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>{{ form.controls.priority.errors?.['server'] }}</mat-error>
+      </mat-form-field>
+    }
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button matButton="outlined" type="button" [disabled]="pending()" [mat-dialog-close]="undefined">
+    Отмена
+  </button>
+  <button matButton="filled" type="button" [disabled]="pending()" (click)="submit()">Сохранить</button>
+</mat-dialog-actions>

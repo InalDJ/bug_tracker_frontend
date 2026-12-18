@@ -1,0 +1,119 @@
+:host {
+  display: block;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+h2 {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+
+/* На 320px три варианта фильтра помещаются только с меньшими полями. */
+@media (width < 360px) {
+  /* stylelint-disable-next-line selector-pseudo-element-no-unknown -- у переключателя нет токена поля подписи */
+  .head ::ng-deep .mat-button-toggle .mat-button-toggle-label-content {
+    padding-inline: var(--space-2);
+  }
+}
+
+ol {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.content {
+  min-width: 0;
+  flex: 1;
+}
+
+p {
+  margin: 0;
+}
+
+.history {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+
+  > mat-icon {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-inline: var(--space-1);
+  }
+
+  time {
+    margin-inline-start: var(--space-2);
+  }
+}
+
+time {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.comment {
+  padding: var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+}
+
+.internal {
+  border-color: var(--color-internal);
+  background: var(--color-internal-bg);
+
+  time {
+    color: var(--color-text);
+  }
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.internal-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-internal);
+  font-weight: 600;
+
+  mat-icon {
+    width: 1.25em;
+    height: 1.25em;
+  }
+}
+
+.text {
+  margin-top: var(--space-1);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  color: var(--color-text);
+}
+
+.muted {
+  margin-top: var(--space-4);
+  color: var(--color-text-muted);
+}

@@ -1,0 +1,29 @@
+<div class="scroll" tabindex="0" role="group" [attr.aria-labelledby]="labelledBy()">
+  <table matSort [attr.aria-labelledby]="labelledBy()" (matSortChange)="sort.set($event)">
+    <thead>
+      <tr>
+        @for (column of model().columns; track column.id) {
+          @if (sortable()) {
+            <th scope="col" [mat-sort-header]="column.id" [class.num]="column.numeric">{{ column.label }}</th>
+          } @else {
+            <th scope="col" [class.num]="column.numeric">{{ column.label }}</th>
+          }
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track row.key) {
+        <tr>
+          <th scope="row">{{ row.header.text }}</th>
+          @for (cell of row.cells; track $index) {
+            <td class="num">{{ cell.text }}</td>
+          }
+        </tr>
+      } @empty {
+        <tr>
+          <td class="empty" [attr.colspan]="model().columns.length">Нет данных за период</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

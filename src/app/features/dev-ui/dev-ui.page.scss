@@ -1,0 +1,123 @@
+section {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  padding: var(--space-4);
+}
+
+h2 {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+}
+
+p {
+  margin: 0;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  font-size: var(--font-size-sm);
+  list-style: none;
+}
+
+.swatches li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.swatch {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.loading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+// Декоративный индикатор: mat-progress-spinner фокусируем (tabindex="-1") и не может стоять внутри кнопки.
+.spinner {
+  width: 1.25em;
+  height: 1.25em;
+  border: 2px solid currentcolor;
+  border-right-color: transparent;
+  border-radius: var(--radius-full);
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}
+
+.fields {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 32rem;
+}
+
+.table {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  background: transparent;
+}
+
+@media (width < 768px) {
+  // thead и tbody создаёт CdkTable без атрибута инкапсуляции, поэтому ::ng-deep.
+  // stylelint-disable-next-line selector-pseudo-element-no-unknown -- Angular ::ng-deep
+  table ::ng-deep tbody,
+  table {
+    display: block;
+  }
+
+  // stylelint-disable-next-line selector-pseudo-element-no-unknown -- Angular ::ng-deep
+  table ::ng-deep thead {
+    display: none;
+  }
+
+  tr[mat-row] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+    height: auto;
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  tr[mat-row] td[mat-cell] {
+    padding: 0;
+    border: 0;
+  }
+
+  tr[mat-row] td.mat-column-title {
+    flex-basis: 100%;
+  }
+}

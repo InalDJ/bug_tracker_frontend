@@ -1,0 +1,131 @@
+<div class="head">
+  <h2 #heading id="users-title" tabindex="-1">Пользователи</h2>
+  <button
+    matButton="filled"
+    type="button"
+    class="create"
+    disabledInteractive
+    [disabled]="!lookupsReady()"
+    (click)="create($event)"
+  >
+    <mat-icon svgIcon="add" aria-hidden="true" />
+    Создать пользователя
+  </button>
+</div>
+
+<div class="filters">
+  <mat-form-field class="search">
+    <mat-label>Поиск</mat-label>
+    <mat-icon matPrefix svgIcon="search" aria-hidden="true" />
+    <input matInput type="search" [formControl]="search" placeholder="Логин, ФИО или e-mail" />
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>Роль</mat-label>
+    <mat-select class="role-filter" [formControl]="role">
+      <mat-option value="">Все роли</mat-option>
+      @for (item of roles; track item) {
+        <mat-option [value]="item">{{ roleLabel[item] }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>Статус</mat-label>
+    <mat-select class="status-filter" [formControl]="status">
+      <mat-option value="">Все</mat-option>
+      <mat-option value="true">Активные</mat-option>
+      <mat-option value="false">Неактивные</mat-option>
+    </mat-select>
+  </mat-form-field>
+</div>
+
+@let state = users.state();
+@if (state.status === 'loading') {
+  <hd-skeleton [lines]="6" height="2rem" />
+} @else if (state.status === 'error') {
+  <hd-error-state [problem]="state.problem" (retry)="users.reload()" />
+} @else {
+  @if (!state.data.content.length) {
+    <hd-empty-state
+      icon="group"
+      [title]="filtered() ? 'Пользователи не найдены' : 'Пользователей нет'"
+      [level]="3"
+    />
+  } @else {
+    <div class="scroll" tabindex="0" role="group" [attr.aria-labelledby]="'users-title'">
+      <table aria-labelledby="users-title">
+        <thead>
+          <tr>
+            <th scope="col">Логин</th>
+            <th scope="col">ФИО</th>
+            <th scope="col">E-mail</th>
+            <th scope="col">Роль</th>
+            <th scope="col">Группы</th>
+            <th scope="col">Статус</th>
+            <th scope="col">Последний вход</th>
+            <th scope="col">Действия</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of state.data.content; track user.id) {
+            <tr>
+              <th scope="row" class="mono">{{ user.username }}</th>
+              <td>{{ user.fullName }}</td>
+              <td>{{ user.email }}</td>
+              <td>{{ roleLabel[user.role] }}</td>
+              <td>{{ groupNames(user) }}</td>
+              <td>
+                <span class="status">
+                  <mat-icon [svgIcon]="user.active ? 'check_circle' : 'person_off'" aria-hidden="true" />
+                  {{ user.active ? 'Активен' : 'Неактивен' }}
+                </span>
+                @if (user.mustChangePassword) {
+                  <span class="note muted">Ожидает смены пароля</span>
+                }
+              </td>
+              <td>
+                {{ user.lastLoginAt ? (user.lastLoginAt | date: 'dd.MM.yyyy HH:mm') : 'Не входил' }}
+              </td>
+              <td>
+                <button
+                  matIconButton
+                  type="button"
+                  [matMenuTriggerFor]="menu"
+                  [attr.aria-label]="'Действия: ' + user.username"
+                  (click)="rememberTrigger($event)"
+                >
+                  <mat-icon svgIcon="more_vert" aria-hidden="true" />
+                </button>
+                <mat-menu #menu="matMenu">
+                  <button mat-menu-item type="button" [disabled]="!lookupsReady()" (click)="edit(user)">
+                    <mat-icon svgIcon="edit" aria-hidden="true" />
+                    <span>Редактировать</span>
+                  </button>
+                  @if (user.id !== selfId()) {
+                    <button mat-menu-item type="button" (click)="resetPassword(user)">
+                      <mat-icon svgIcon="lock_reset" aria-hidden="true" />
+                      <span>Сбросить пароль</span>
+                    </button>
+                    <button mat-menu-item type="button" (click)="toggleActive(user)">
+                      <mat-icon [svgIcon]="user.active ? 'person_off' : 'how_to_reg'" aria-hidden="true" />
+                      <span>{{ user.active ? 'Деактивировать' : 'Активировать' }}</span>
+                    </button>
+                  }
+                </mat-menu>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  @if (state.data.totalElements) {
+    <mat-paginator
+      aria-label="Страницы пользователей"
+      [length]="state.data.totalElements"
+      [pageIndex]="state.data.page"
+      [pageSize]="state.data.size"
+      [pageSizeOptions]="pageSizes"
+      (page)="onPage($event)"
+    />
+  }
+}

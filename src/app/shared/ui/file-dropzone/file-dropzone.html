@@ -1,0 +1,54 @@
+<input
+  #field
+  class="hd-visually-hidden"
+  type="file"
+  multiple
+  tabindex="-1"
+  aria-hidden="true"
+  [accept]="accept"
+  [disabled]="disabled()"
+  (change)="onChange($event)"
+/>
+
+@if (compact()) {
+  <div>
+    <button matButton="outlined" type="button" [disabled]="disabled()" (click)="field.click()">
+      <mat-icon svgIcon="attach_file" aria-hidden="true" />
+      Файл
+    </button>
+  </div>
+} @else {
+  <div class="drop" (dragover)="onDragOver($event)" (drop)="onDrop($event)">
+    <p>Перетащите файлы сюда или выберите их. До 5 файлов, до 10 МБ каждый.</p>
+    <button matButton="outlined" type="button" [disabled]="disabled()" (click)="field.click()">
+      <mat-icon svgIcon="attach_file" aria-hidden="true" />
+      Выбрать файлы
+    </button>
+  </div>
+}
+
+@if (files().length > 0) {
+  <ul>
+    @for (file of files(); track file) {
+      <li>
+        <span class="name">{{ file.name }}</span>
+        <span class="size">{{ formatBytes(file.size) }}</span>
+        <button
+          matIconButton
+          type="button"
+          [attr.aria-label]="'Убрать ' + file.name"
+          [disabled]="disabled()"
+          (click)="remove(file)"
+        >
+          <mat-icon svgIcon="close" aria-hidden="true" />
+        </button>
+      </li>
+    }
+  </ul>
+}
+
+<div class="errors" aria-live="polite">
+  @for (error of errors(); track $index) {
+    <p>{{ error }}</p>
+  }
+</div>

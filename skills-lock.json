@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "charles-unslop": {
+      "commit": "3096b53d71450b026d22a03f5f02098be255b09a",
+      "computedHash": "571b35ff26fd5a2cbc0afaf9949630b57cc0e5d3e711ffaa3e55d2bb88e86f48",
+      "skillPath": "skills/design/charles-unslop/SKILL.md",
+      "source": "LemonFace0309/charles-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

@@ -1,0 +1,76 @@
+<div class="head">
+  <h2 #heading id="groups-title" tabindex="-1">Группы исполнителей</h2>
+  <button
+    matButton="filled"
+    type="button"
+    class="create"
+    disabledInteractive
+    [disabled]="!ready()"
+    (click)="create($event)"
+  >
+    <mat-icon svgIcon="add" aria-hidden="true" />
+    Создать группу
+  </button>
+</div>
+
+@let state = catalog.state();
+@if (state.status === 'loading') {
+  <hd-skeleton [lines]="6" height="2rem" />
+} @else if (state.status === 'error') {
+  <hd-error-state [problem]="state.problem" (retry)="catalog.reload()" />
+} @else if (!state.data.groups.length) {
+  <hd-empty-state icon="group" title="Групп пока нет" [level]="3" />
+} @else {
+  <ul class="cards">
+    @for (group of state.data.groups; track group.id) {
+      <li class="hd-panel">
+        <h3>{{ group.name }}</h3>
+        <p class="label">Участники</p>
+        @if (group.members.length) {
+          <ul class="chips members">
+            @for (member of group.members; track member.id) {
+              <li>
+                <span class="hd-chip">{{ member.fullName }}</span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="muted">Нет участников</p>
+        }
+        <p class="label">Категории</p>
+        @let categories = categoriesOf(group);
+        @if (categories.length) {
+          <ul class="chips categories">
+            @for (category of categories; track category.id) {
+              <li>
+                <span class="hd-chip">{{ category.name }}</span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="muted">Нет категорий</p>
+        }
+        <div class="actions">
+          <button
+            matButton
+            type="button"
+            [attr.aria-label]="'Изменить группу «' + group.name + '»'"
+            (click)="edit(group, $event)"
+          >
+            <mat-icon svgIcon="edit" aria-hidden="true" />
+            Изменить
+          </button>
+          <button
+            matButton
+            type="button"
+            [attr.aria-label]="'Удалить группу «' + group.name + '»'"
+            (click)="remove(group, $event)"
+          >
+            <mat-icon svgIcon="delete" aria-hidden="true" />
+            Удалить
+          </button>
+        </div>
+      </li>
+    }
+  </ul>
+}

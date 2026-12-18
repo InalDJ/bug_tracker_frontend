@@ -1,0 +1,52 @@
+@use '../common/admin-table' as *;
+
+:host {
+  display: block;
+
+  @include admin-table;
+
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-block-end: var(--space-3);
+  }
+
+  h2 {
+    margin: 0;
+    font-size: var(--font-size-lg);
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-block-end: var(--space-3);
+  }
+
+  .filters mat-form-field {
+    flex: 1 1 12rem;
+  }
+
+  .filters .search {
+    flex-basis: 18rem;
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+  }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    white-space: nowrap;
+  }
+
+  .note {
+    display: block;
+    font-size: var(--font-size-xs);
+  }
+}

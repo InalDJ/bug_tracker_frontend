@@ -1,0 +1,75 @@
+<hd-auth-layout>
+  <h1>Вход в систему</h1>
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <mat-form-field>
+      <mat-label>Логин</mat-label>
+      <input
+        #usernameInput
+        matInput
+        formControlName="username"
+        name="username"
+        autocomplete="username"
+        autocapitalize="none"
+        spellcheck="false"
+      />
+      <mat-error>
+        @if (form.controls.username.hasError('server')) {
+          {{ form.controls.username.getError('server') }}
+        } @else {
+          Укажите логин
+        }
+      </mat-error>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Пароль</mat-label>
+      <input
+        #passwordInput
+        matInput
+        formControlName="password"
+        name="password"
+        autocomplete="current-password"
+        [type]="passwordVisible() ? 'text' : 'password'"
+        (keydown)="updateCapsLock($event)"
+        (keyup)="updateCapsLock($event)"
+        (blur)="capsLock.set(false)"
+      />
+      <button
+        matIconButton
+        matSuffix
+        type="button"
+        aria-label="Показать пароль"
+        [attr.aria-pressed]="passwordVisible()"
+        (click)="passwordVisible.set(!passwordVisible())"
+      >
+        <mat-icon [svgIcon]="passwordVisible() ? 'visibility_off' : 'visibility'" aria-hidden="true" />
+      </button>
+      @if (capsLock()) {
+        <mat-hint>Включен Caps Lock</mat-hint>
+      }
+      <mat-error>
+        @if (form.controls.password.hasError('server')) {
+          {{ form.controls.password.getError('server') }}
+        } @else {
+          Укажите пароль
+        }
+      </mat-error>
+    </mat-form-field>
+
+    @if (error(); as message) {
+      <hd-inline-alert tone="danger">{{ message }}</hd-inline-alert>
+    }
+
+    <button matButton="filled" class="submit" type="submit" [attr.aria-disabled]="pending() ? 'true' : null">
+      {{ pending() ? 'Выполняется вход…' : 'Войти' }}
+    </button>
+  </form>
+
+  @if (mockEnabled) {
+    <hd-inline-alert tone="info">
+      Демо-режим. Пароль для всех учетных записей: Demo2026. Логины: admin, operator, exec.net, analyst, user,
+      newbie.
+    </hd-inline-alert>
+  }
+</hd-auth-layout>

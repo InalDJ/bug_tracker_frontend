@@ -1,0 +1,91 @@
+<h2 mat-dialog-title>{{ category ? 'Редактировать категорию' : 'Новая категория' }}</h2>
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <mat-dialog-content>
+    <div class="fields">
+      <mat-form-field>
+        <mat-label>Название</mat-label>
+        <input matInput formControlName="name" autocomplete="off" />
+        <mat-error>
+          @if (form.controls.name.errors?.['server']; as message) {
+            {{ message }}
+          } @else {
+            От 1 до 100 символов
+          }
+        </mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Родительская категория</mat-label>
+        <mat-select formControlName="parentId">
+          <mat-option [value]="noParent">— Нет (корневая категория)</mat-option>
+          @for (parent of parents; track parent.id) {
+            <mat-option [value]="parent.id">{{ parent.name }}</mat-option>
+          }
+        </mat-select>
+        @if (hasChildren) {
+          <mat-hint>У категории есть подкатегории</mat-hint>
+        }
+        <mat-error>{{ form.controls.parentId.errors?.['server'] }}</mat-error>
+      </mat-form-field>
+      @if (form.controls.parentId.value !== noParent) {
+        <mat-checkbox formControlName="inherit">Наследовать от родителя</mat-checkbox>
+        @if (parentHint(); as hint) {
+          <p>{{ hint }}</p>
+        }
+      }
+      @for (item of slaFields; track item.key) {
+        <fieldset [formGroupName]="item.key" [attr.data-invalid]="slaError(item.key) ? '' : null">
+          <legend>{{ item.legend }}</legend>
+          <div class="parts">
+            <mat-form-field>
+              <mat-label>Часы</mat-label>
+              <input
+                matInput
+                type="number"
+                min="0"
+                formControlName="hours"
+                [aria-describedby]="slaError(item.key) ? item.key + '-error' : ''"
+              />
+              <mat-error>{{ form.controls[item.key].controls.hours.errors?.['server'] }}</mat-error>
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>Минуты</mat-label>
+              <input
+                matInput
+                type="number"
+                min="0"
+                max="59"
+                formControlName="minutes"
+                [aria-describedby]="slaError(item.key) ? item.key + '-error' : ''"
+              />
+            </mat-form-field>
+          </div>
+          @if (slaError(item.key); as message) {
+            <p class="field-error" [id]="item.key + '-error'">{{ message }}</p>
+          }
+        </fieldset>
+      }
+      <mat-form-field>
+        <mat-label>Приоритет по умолчанию</mat-label>
+        <mat-select formControlName="defaultPriority">
+          <mat-option value="">Не задан</mat-option>
+          @for (priority of priorities; track priority) {
+            <mat-option [value]="priority">{{ priorityMeta[priority].label }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>{{ form.controls.defaultPriority.errors?.['server'] }}</mat-error>
+      </mat-form-field>
+      @if (category) {
+        <mat-checkbox formControlName="active">Активна</mat-checkbox>
+      }
+      @if (alert(); as message) {
+        <hd-inline-alert tone="danger">{{ message }}</hd-inline-alert>
+      }
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton type="button" disabledInteractive [disabled]="busy()" (click)="cancel()">Отмена</button>
+    <button matButton="filled" type="submit" disabledInteractive [disabled]="busy()">
+      {{ busy() ? 'Сохранение…' : category ? 'Сохранить' : 'Создать' }}
+    </button>
+  </mat-dialog-actions>
+</form>

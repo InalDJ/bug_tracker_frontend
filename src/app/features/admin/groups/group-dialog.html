@@ -1,0 +1,60 @@
+<h2 mat-dialog-title>{{ group ? 'Изменить группу' : 'Новая группа' }}</h2>
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <mat-dialog-content>
+    <div class="fields">
+      <mat-form-field>
+        <mat-label>Название</mat-label>
+        <input matInput formControlName="name" autocomplete="off" />
+        <mat-error>
+          @if (form.controls.name.errors?.['server']; as message) {
+            {{ message }}
+          } @else {
+            От 1 до 100 символов
+          }
+        </mat-error>
+      </mat-form-field>
+      @let state = executors.state();
+      @if (state.status === 'loading') {
+        <hd-skeleton [lines]="2" height="2rem" />
+      } @else if (state.status === 'error') {
+        <hd-error-state [problem]="state.problem" (retry)="executors.reload()" />
+      } @else {
+        <mat-form-field>
+          <mat-label>Участники</mat-label>
+          <mat-select formControlName="memberIds" multiple>
+            @for (option of memberOptions(); track option.id) {
+              <mat-option [value]="option.id">{{ option.label }}</mat-option>
+            }
+          </mat-select>
+          <mat-hint>Только пользователи с ролью «Исполнитель»</mat-hint>
+          <mat-error>{{ form.controls.memberIds.errors?.['server'] }}</mat-error>
+        </mat-form-field>
+      }
+      <fieldset [attr.data-invalid]="form.controls.categoryIds.errors ? '' : null">
+        <legend>Категории</legend>
+        @for (row of categoryRows; track row.id) {
+          <mat-checkbox
+            [class.root]="!row.child"
+            [class.child]="row.child"
+            [checked]="selected(row.id)"
+            (change)="toggle(row.id, $event.checked)"
+          >
+            {{ row.name }}
+          </mat-checkbox>
+        }
+        @if (form.controls.categoryIds.errors?.['server']; as message) {
+          <p class="field-error">{{ message }}</p>
+        }
+      </fieldset>
+      @if (alert(); as message) {
+        <hd-inline-alert tone="danger">{{ message }}</hd-inline-alert>
+      }
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton type="button" disabledInteractive [disabled]="busy()" (click)="cancel()">Отмена</button>
+    <button matButton="filled" type="submit" disabledInteractive [disabled]="busy()">
+      {{ busy() ? 'Сохранение…' : group ? 'Сохранить' : 'Создать' }}
+    </button>
+  </mat-dialog-actions>
+</form>

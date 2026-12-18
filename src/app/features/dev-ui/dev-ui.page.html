@@ -1,0 +1,264 @@
+<div [class.hd-comfortable]="comfortable()">
+  <hd-page-header title="UI-кит" subtitle="Служебная страница компонентов">
+    <mat-slide-toggle actions [checked]="comfortable()" (change)="comfortable.set($event.checked)">
+      Комфортная плотность
+    </mat-slide-toggle>
+  </hd-page-header>
+
+  <section class="hd-panel">
+    <h2>Цвета</h2>
+    <ul class="swatches">
+      @for (swatch of swatches(); track swatch.name) {
+        <li>
+          <span class="swatch" aria-hidden="true" [style.background]="'var(' + swatch.name + ')'"></span>
+          <span class="hd-mono">{{ swatch.name }} {{ swatch.value }}</span>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="hd-panel">
+    <h2>Типографика</h2>
+    @for (size of fontSizes; track size) {
+      <p [style.font-size]="'var(--font-size-' + size + ')'">{{ size }}: Заявка принята в работу</p>
+    }
+    <p class="hd-mono">HD-20260609-0001</p>
+  </section>
+
+  <section class="hd-panel">
+    <h2>Кнопки</h2>
+    <div class="row">
+      <button matButton="filled" type="button">Главная</button>
+      <button matButton="outlined" type="button">Вторичная</button>
+      <button matButton type="button">Тихая</button>
+      <button matButton="filled" type="button" class="hd-btn-danger">Опасная</button>
+    </div>
+    <div class="row">
+      <button matButton="filled" type="button" disabled>Главная</button>
+      <button matButton="outlined" type="button" disabled>Вторичная</button>
+      <button matButton type="button" disabled>Тихая</button>
+      <button matButton="filled" type="button" disabled>
+        <span class="loading">
+          <span class="spinner" aria-hidden="true"></span>
+          Сохранение
+        </span>
+      </button>
+    </div>
+  </section>
+
+  <section class="hd-panel">
+    <h2>Поля</h2>
+    <form class="fields" [formGroup]="form">
+      <mat-form-field>
+        <mat-label>Название</mat-label>
+        <input matInput formControlName="title" />
+        <mat-error>Укажите название</mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Описание</mat-label>
+        <textarea matInput formControlName="description" rows="3" maxlength="2000"></textarea>
+        <mat-hint align="end">{{ form.controls.description.value.length }} / 2000</mat-hint>
+        <mat-error>Опишите проблему</mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Приоритет</mat-label>
+        <mat-select formControlName="priority">
+          @for (priority of priorities; track priority) {
+            <mat-option [value]="priority">{{ priorityMeta[priority].label }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>Выберите приоритет</mat-error>
+      </mat-form-field>
+      <mat-checkbox formControlName="agree">Уведомить по почте</mat-checkbox>
+      <mat-radio-group formControlName="channel" aria-label="Канал обращения">
+        <mat-radio-button value="web">Портал</mat-radio-button>
+        <mat-radio-button value="phone">Телефон</mat-radio-button>
+      </mat-radio-group>
+      <mat-slide-toggle formControlName="internal">Внутренний комментарий</mat-slide-toggle>
+    </form>
+  </section>
+
+  <section class="hd-panel">
+    <h2>Копирование</h2>
+    <div class="row">
+      <span class="hd-mono">20260609-0001</span>
+      <hd-copy-button value="20260609-0001" label="Копировать номер" />
+    </div>
+  </section>
+
+  <section class="hd-panel">
+    <h2>Выбор категории</h2>
+    <div class="fields">
+      <hd-category-select
+        label="Категория"
+        hint="Начните вводить название"
+        [categories]="categories"
+        [control]="category"
+      />
+    </div>
+  </section>
+
+  <section class="hd-panel">
+    <h2>Выбор исполнителя</h2>
+    <div class="fields">
+      <hd-user-picker label="Исполнитель" [users]="users" [groups]="groups" [control]="assignee" />
+    </div>
+  </section>
+
+  <section class="hd-panel">
+    <h2>Файлы</h2>
+    <hd-file-dropzone [(files)]="files" />
+    <hd-file-dropzone [compact]="true" [(files)]="compactFiles" />
+  </section>
+
+  <section class="hd-panel">
+    <h2>Бейджи</h2>
+    <div class="row">
+      @for (status of statuses; track status) {
+        <hd-status-badge [status]="status" />
+      }
+    </div>
+    <div class="row">
+      @for (priority of priorities; track priority) {
+        <hd-priority-badge [priority]="priority" />
+      }
+    </div>
+  </section>
+
+  <section class="hd-panel">
+    <h2>SLA</h2>
+    <div class="row">
+      @for (sla of slaSamples; track sla.state) {
+        <hd-sla-indicator [sla]="sla" />
+      }
+    </div>
+    <div class="row">
+      @for (sla of slaSamples; track sla.state) {
+        <hd-sla-indicator [sla]="sla" mode="full" />
+      }
+    </div>
+  </section>
+
+  <section class="hd-panel">
+    <h2>Аватары и время</h2>
+    <div class="row">
+      <hd-user-avatar [user]="user" />
+      <hd-user-avatar [user]="null" />
+      <hd-relative-time [value]="earlier" />
+    </div>
+  </section>
+
+  <section class="hd-panel">
+    <h2>Алерты</h2>
+    @for (tone of alertTones; track tone) {
+      <hd-inline-alert [tone]="tone">Сообщение тона {{ tone }}</hd-inline-alert>
+    }
+  </section>
+
+  <section class="hd-panel">
+    <h2>Состояния</h2>
+    <hd-empty-state icon="inbox" title="Заявок нет" text="Измените фильтры или создайте заявку." [level]="3">
+      <button matButton="outlined" type="button">Сбросить фильтры</button>
+    </hd-empty-state>
+    <hd-error-state [problem]="problem" (retry)="notify.info('Повтор запроса')" />
+    <hd-skeleton />
+  </section>
+
+  <section class="hd-panel">
+    <h2>Диалог и тост</h2>
+    <div class="row">
+      <button matButton="outlined" type="button" (click)="openConfirm()">Открыть подтверждение</button>
+      <button
+        matButton="outlined"
+        type="button"
+        (click)="notify.success('Изменения сохранены', { action: 'Ок' })"
+      >
+        Показать тост
+      </button>
+    </div>
+  </section>
+
+  <section class="hd-panel">
+    <h2>Таблица</h2>
+    <div class="table">
+      <table mat-table [dataSource]="rows">
+        <ng-container matColumnDef="number">
+          <th mat-header-cell *matHeaderCellDef>Номер</th>
+          <td mat-cell *matCellDef="let row" class="hd-mono">{{ row.number }}</td>
+        </ng-container>
+        <ng-container matColumnDef="title">
+          <th mat-header-cell *matHeaderCellDef>Название</th>
+          <td mat-cell *matCellDef="let row">{{ row.title }}</td>
+        </ng-container>
+        <ng-container matColumnDef="priority">
+          <th mat-header-cell *matHeaderCellDef>Приоритет</th>
+          <td mat-cell *matCellDef="let row"><hd-priority-badge [priority]="row.priority" /></td>
+        </ng-container>
+        <ng-container matColumnDef="sla">
+          <th mat-header-cell *matHeaderCellDef>SLA</th>
+          <td mat-cell *matCellDef="let row"><hd-sla-indicator [sla]="row.sla" /></td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr
+          mat-row
+          *matRowDef="let row; columns: columns"
+          [class.hd-row--warning]="row.sla.state === 'WARNING'"
+          [class.hd-row--breached]="row.sla.state === 'BREACHED'"
+        ></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="hd-panel">
+    <h2>Выбор периода</h2>
+    <hd-period-picker [value]="period()" (valueChange)="period.set($event)" />
+    <hd-period-picker
+      label="Период сравнения"
+      [presets]="false"
+      [value]="period()"
+      (valueChange)="period.set($event)"
+    />
+  </section>
+
+  <section class="hd-panel">
+    <h2>Показатели</h2>
+    <hd-kpi-list [items]="kpis" />
+  </section>
+
+  <section class="hd-panel">
+    <h2>Графики</h2>
+    <hd-chart-card heading="Пустой график" [empty]="true" />
+    <hd-chart-card heading="Заявки по дням">
+      <hd-chart chartBody label="Заявки по дням: значения приведены в таблице" [option]="chartOption()" />
+      <table chartTable>
+        <thead>
+          <tr>
+            <th scope="col">День</th>
+            <th scope="col">Заявки</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of chartDays; track item.day) {
+            <tr>
+              <th scope="row">{{ item.day }}</th>
+              <td>{{ item.count }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </hd-chart-card>
+  </section>
+
+  @if (mockEnabled) {
+    <section class="hd-panel">
+      <h2>Мок-бэкенд</h2>
+      <div class="row">
+        <mat-slide-toggle (change)="setOffline($event.checked)">Офлайн</mat-slide-toggle>
+        <button matButton="outlined" type="button" (click)="setLatency(0, 0)">Без задержки</button>
+        <button matButton="outlined" type="button" (click)="setLatency(150, 400)">Обычная задержка</button>
+        <button matButton="outlined" type="button" (click)="setLatency(1500, 2500)">Медленная сеть</button>
+        <button matButton="outlined" type="button" (click)="resetMock()">Сбросить данные</button>
+      </div>
+    </section>
+  }
+</div>

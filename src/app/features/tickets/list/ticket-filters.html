@@ -1,0 +1,119 @@
+<form role="search" class="filters" (submit)="$event.preventDefault()">
+  <div class="row">
+    <mat-form-field class="search">
+      <mat-label>Поиск</mat-label>
+      <mat-icon matPrefix svgIcon="search" aria-hidden="true" />
+      <input
+        matInput
+        type="search"
+        maxlength="200"
+        placeholder="Поиск или номер заявки"
+        [formControl]="form.controls.q"
+        (keydown.enter)="onSearchEnter($event)"
+      />
+    </mat-form-field>
+    @if (!mobile()) {
+      <ng-container [ngTemplateOutlet]="selects" />
+    }
+    <button
+      matButton="outlined"
+      type="button"
+      class="toggle"
+      aria-controls="hd-ticket-filters-panel"
+      [attr.aria-expanded]="open()"
+      (click)="open.set(!open())"
+    >
+      <mat-icon svgIcon="filter_list" aria-hidden="true" />
+      {{ mobile() ? 'Фильтры' : 'Еще фильтры' }}
+    </button>
+  </div>
+
+  <div id="hd-ticket-filters-panel" class="more" [hidden]="!open()">
+    @if (mobile()) {
+      <ng-container [ngTemplateOutlet]="selects" />
+    }
+    <hd-category-select [categories]="categories()" [control]="form.controls.categoryId" label="Категория" />
+    @if (staff()) {
+      <mat-form-field>
+        <mat-label>Исполнитель</mat-label>
+        <mat-select [formControl]="form.controls.assigneeId">
+          <mat-option [value]="null">Любой</mat-option>
+          @for (user of users(); track user.id) {
+            <mat-option [value]="user.id">{{ user.fullName }}</mat-option>
+          }
+        </mat-select>
+        @if (locked('assigneeId')) {
+          <mat-hint>Задано представлением</mat-hint>
+        }
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Группа</mat-label>
+        <mat-select [formControl]="form.controls.groupId">
+          <mat-option [value]="null">Любая</mat-option>
+          @for (group of groups(); track group.id) {
+            <mat-option [value]="group.id">{{ group.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>SLA</mat-label>
+        <mat-select [formControl]="form.controls.sla">
+          <mat-option [value]="null">Любое состояние</mat-option>
+          @for (option of slaOptions; track option.value) {
+            <mat-option [value]="option.value">{{ option.label }}</mat-option>
+          }
+        </mat-select>
+        @if (locked('sla')) {
+          <mat-hint>Задано представлением</mat-hint>
+        }
+      </mat-form-field>
+    }
+    <mat-form-field>
+      <mat-label>Создана с</mat-label>
+      <input matInput [matDatepicker]="fromPicker" [formControl]="form.controls.createdFrom" />
+      <mat-datepicker-toggle matIconSuffix [for]="fromPicker" />
+      <mat-datepicker #fromPicker />
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Создана по</mat-label>
+      <input matInput [matDatepicker]="toPicker" [formControl]="form.controls.createdTo" />
+      <mat-datepicker-toggle matIconSuffix [for]="toPicker" />
+      <mat-datepicker #toPicker />
+    </mat-form-field>
+  </div>
+
+  <ng-template #selects>
+    <mat-form-field>
+      <mat-label>Статус</mat-label>
+      <mat-select multiple [formControl]="form.controls.status">
+        @for (option of statuses; track option.value) {
+          <mat-option [value]="option.value">{{ option.label }}</mat-option>
+        }
+      </mat-select>
+      @if (locked('status')) {
+        <mat-hint>Задано представлением</mat-hint>
+      }
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Приоритет</mat-label>
+      <mat-select multiple [formControl]="form.controls.priority">
+        @for (option of priorities; track option.value) {
+          <mat-option [value]="option.value">{{ option.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </ng-template>
+</form>
+
+@if (chips().length) {
+  <div class="chips">
+    @for (chip of chips(); track chip.key) {
+      <button type="button" class="chip" (click)="remove(chip)">
+        {{ chip.text }}
+        <mat-icon svgIcon="close" aria-hidden="true" />
+        <span class="hd-visually-hidden"> - убрать</span>
+      </button>
+    }
+    <button matButton type="button" (click)="reset()">Сбросить фильтры</button>
+  </div>
+}

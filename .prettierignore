@@ -1,0 +1,8 @@
+dist
+.angular
+coverage
+playwright-report
+test-results
+public/icons/sprite.svg
+public/theme-init.js
+package-lock.json

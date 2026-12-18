@@ -1,0 +1,39 @@
+<hd-page-header title="Профиль" />
+
+<div class="panels">
+  <section class="hd-panel">
+    <h2>Учетная запись</h2>
+    @if (user(); as current) {
+      <dl>
+        <dt>ФИО</dt>
+        <dd>{{ current.fullName }}</dd>
+        <dt>Логин</dt>
+        <dd>{{ current.username }}</dd>
+        <dt>E-mail</dt>
+        <dd>{{ current.email }}</dd>
+        <dt>Роль</dt>
+        <dd>{{ roleLabel() }}</dd>
+        <dt>Группы</dt>
+        <dd>{{ groupNames() }}</dd>
+      </dl>
+    }
+  </section>
+
+  <section class="hd-panel">
+    <h2>Смена пароля</h2>
+    <hd-change-password-form (changed)="onPasswordChanged()" />
+  </section>
+
+  <section class="hd-panel">
+    <h2>Тема оформления</h2>
+    <mat-button-toggle-group
+      aria-label="Тема оформления"
+      [value]="theme.mode()"
+      (change)="theme.setMode($event.value)"
+    >
+      <mat-button-toggle value="system">Системная</mat-button-toggle>
+      <mat-button-toggle value="light">Светлая</mat-button-toggle>
+      <mat-button-toggle value="dark">Темная</mat-button-toggle>
+    </mat-button-toggle-group>
+  </section>
+</div>

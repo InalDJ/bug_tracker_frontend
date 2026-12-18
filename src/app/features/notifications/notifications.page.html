@@ -1,0 +1,101 @@
+<hd-page-header title="Уведомления">
+  <button
+    actions
+    matButton="outlined"
+    type="button"
+    disabledInteractive
+    [disabled]="marking() || state.unread() === 0"
+    (click)="markAll()"
+  >
+    Отметить все прочитанными
+  </button>
+</hd-page-header>
+
+<div class="controls">
+  <mat-slide-toggle [checked]="query().unreadOnly" (change)="setUnreadOnly($event.checked)">
+    Только непрочитанные
+  </mat-slide-toggle>
+</div>
+
+<div class="hd-panel">
+  @let current = result();
+  @if (current.status === 'error' && current.problem) {
+    <hd-error-state class="pad" [problem]="current.problem" (retry)="reload()" />
+  } @else if (current.page && current.page.content.length) {
+    <ul class="list">
+      @for (item of current.page.content; track item.id) {
+        <li class="item" [class.item--unread]="!item.readAt">
+          <div class="main">
+            <div class="head">
+              @if (!item.readAt) {
+                <span class="dot" aria-hidden="true"></span>
+              }
+              @if (item.ticketId !== null) {
+                <a
+                  class="title title--link"
+                  [id]="'hd-notification-' + item.id"
+                  [routerLink]="['/tickets', item.ticketId]"
+                  (click)="open(item)"
+                  >{{ item.title }}</a
+                >
+              } @else {
+                <span class="title" tabindex="-1" [id]="'hd-notification-' + item.id">{{ item.title }}</span>
+              }
+              @if (!item.readAt) {
+                <span class="unread">Непрочитано</span>
+              }
+            </div>
+            <div class="meta">
+              @if (item.ticketNumber) {
+                <span class="number">№ {{ item.ticketNumber }}</span>
+              }
+              <hd-relative-time [value]="item.createdAt" />
+            </div>
+            <p class="body" [textContent]="item.body"></p>
+          </div>
+          @if (!item.readAt) {
+            <button
+              matIconButton
+              type="button"
+              class="mark"
+              [attr.aria-label]="'Отметить прочитанным: ' + item.title"
+              disabledInteractive
+              [disabled]="busyId() === item.id"
+              (click)="markOne(item)"
+            >
+              <mat-icon svgIcon="check" aria-hidden="true" />
+            </button>
+          }
+        </li>
+      }
+    </ul>
+  } @else if (current.status === 'ok') {
+    @if (query().unreadOnly) {
+      <hd-empty-state
+        icon="notifications"
+        title="Непрочитанных уведомлений нет"
+        text="Все уведомления прочитаны."
+      >
+        <button matButton="outlined" type="button" (click)="setUnreadOnly(false)">Показать все</button>
+      </hd-empty-state>
+    } @else {
+      <hd-empty-state
+        icon="notifications"
+        title="Уведомлений пока нет"
+        text="Здесь появятся сообщения о ваших заявках: смена статуса, новые комментарии и назначения."
+      />
+    }
+  } @else {
+    <hd-skeleton class="pad" [lines]="6" height="2.5rem" />
+  }
+  @if (current.status !== 'error' && current.page && current.page.totalElements > 0) {
+    <mat-paginator
+      aria-label="Страницы списка уведомлений"
+      [length]="current.page.totalElements"
+      [pageIndex]="query().page"
+      [pageSize]="query().size"
+      [pageSizeOptions]="pageSizes"
+      (page)="onPage($event)"
+    />
+  }
+</div>

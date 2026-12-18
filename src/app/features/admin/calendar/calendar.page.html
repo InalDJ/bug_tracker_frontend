@@ -1,0 +1,144 @@
+<h2 #heading tabindex="-1">Рабочий календарь</h2>
+
+<section aria-labelledby="schedule-title">
+  <h3 id="schedule-title">Недельный график</h3>
+  @let week = schedule.state();
+  @if (week.status === 'loading') {
+    <hd-skeleton [lines]="7" height="2rem" />
+  } @else if (week.status === 'error') {
+    <hd-error-state [problem]="week.problem" (retry)="schedule.reload()" />
+  } @else {
+    <form [formGroup]="scheduleForm" (ngSubmit)="saveSchedule()" novalidate>
+      <div class="scroll" tabindex="0" role="group" [attr.aria-labelledby]="'schedule-title'">
+        <table aria-labelledby="schedule-title">
+          <thead>
+            <tr>
+              <th scope="col">День</th>
+              <th scope="col">Рабочий день</th>
+              @for (field of timeFields; track field.key) {
+                <th scope="col">{{ field.label }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody [attr.data-invalid]="daysError() ? '' : null">
+            @for (row of rows; track row.day) {
+              @let errors = rowErrors(row.group);
+              <tr [formGroup]="row.group" [attr.data-invalid]="errors.length ? '' : null">
+                <th scope="row">{{ row.name }}</th>
+                <td>
+                  <mat-checkbox formControlName="working" [aria-label]="'Рабочий день: ' + row.name" />
+                </td>
+                @for (field of timeFields; track field.key) {
+                  <td>
+                    <mat-form-field>
+                      <input
+                        matInput
+                        type="time"
+                        [formControlName]="field.key"
+                        [attr.aria-label]="field.label + ': ' + row.name"
+                      />
+                      <mat-error>{{ row.group.controls[field.key].errors?.['server'] }}</mat-error>
+                    </mat-form-field>
+                  </td>
+                }
+              </tr>
+              @if (errors.length) {
+                <tr>
+                  <td colspan="6">
+                    @for (message of errors; track message) {
+                      <p class="field-error">{{ message }}</p>
+                    }
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (daysError(); as message) {
+        <p class="field-error days-error" role="alert">{{ message }}</p>
+      }
+      @if (alert(); as message) {
+        <hd-inline-alert tone="danger">{{ message }}</hd-inline-alert>
+      }
+      <button matButton="filled" type="submit" disabledInteractive [disabled]="busy()">
+        {{ busy() ? 'Сохранение…' : 'Сохранить график' }}
+      </button>
+    </form>
+  }
+</section>
+
+<section aria-labelledby="exceptions-title">
+  <h3 id="exceptions-title">Исключения</h3>
+  <div class="toolbar">
+    <mat-form-field>
+      <mat-label>Год</mat-label>
+      <mat-select class="year" [formControl]="yearControl">
+        @for (item of years; track item) {
+          <mat-option [value]="item">{{ item }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <button
+      matButton="outlined"
+      type="button"
+      disabledInteractive
+      [disabled]="exceptions.state().status !== 'ok'"
+      (click)="openException($event)"
+    >
+      <mat-icon svgIcon="add" aria-hidden="true" />
+      Добавить исключение
+    </button>
+  </div>
+
+  @let state = exceptions.state();
+  @if (state.status === 'loading') {
+    <hd-skeleton [lines]="4" height="2rem" />
+  } @else if (state.status === 'error') {
+    <hd-error-state [problem]="state.problem" (retry)="exceptions.reload()" />
+  } @else if (!state.data.length) {
+    <hd-empty-state icon="calendar_month" [title]="'Исключений на ' + year() + ' год нет'" [level]="3" />
+  } @else {
+    <div class="scroll" tabindex="0" role="group" [attr.aria-labelledby]="'exceptions-title'">
+      <table aria-labelledby="exceptions-title">
+        <thead>
+          <tr>
+            <th scope="col">Дата</th>
+            <th scope="col">Тип</th>
+            <th scope="col">Часы</th>
+            <th scope="col">Описание</th>
+            <th scope="col">Действия</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of state.data; track item.date) {
+            <tr>
+              <th scope="row">{{ dateCell(item.date) }}</th>
+              <td>{{ item.working ? 'Рабочий день' : 'Выходной' }}</td>
+              <td>{{ hours(item) }}</td>
+              <td>{{ item.description ?? '-' }}</td>
+              <td class="actions">
+                <button
+                  matIconButton
+                  type="button"
+                  [attr.aria-label]="'Изменить исключение ' + dateLabel(item.date)"
+                  (click)="openException($event, item)"
+                >
+                  <mat-icon svgIcon="edit" aria-hidden="true" />
+                </button>
+                <button
+                  matIconButton
+                  type="button"
+                  [attr.aria-label]="'Удалить исключение ' + dateLabel(item.date)"
+                  (click)="removeException($event, item)"
+                >
+                  <mat-icon svgIcon="delete" aria-hidden="true" />
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

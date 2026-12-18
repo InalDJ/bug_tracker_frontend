@@ -1,0 +1,134 @@
+<h2 #heading tabindex="-1">Шаблоны уведомлений</h2>
+
+@let state = templates.state();
+@if (state.status === 'loading') {
+  <hd-skeleton [lines]="8" height="2rem" />
+} @else if (state.status === 'error') {
+  <hd-error-state [problem]="state.problem" (retry)="templates.reload()" />
+} @else {
+  <div class="layout">
+    <nav aria-label="Шаблоны уведомлений">
+      <ul>
+        @for (item of items(); track item.code) {
+          <li>
+            <button
+              type="button"
+              class="item"
+              [attr.aria-current]="item.code === selected()?.code ? 'true' : null"
+              (click)="select(item)"
+            >
+              <span>{{ item.name }}</span>
+              @if (!item.enabled) {
+                <span class="off">Выключен</span>
+              }
+            </button>
+          </li>
+        }
+      </ul>
+    </nav>
+
+    @if (selected(); as template) {
+      <section class="hd-panel" aria-labelledby="template-title">
+        <h3 id="template-title">{{ template.name }}</h3>
+        <p class="meta">
+          <span class="hd-mono">{{ template.code }}</span>
+          <span>Изменен: {{ template.updatedAt | date: 'dd.MM.yyyy HH:mm' }}</span>
+        </p>
+
+        <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+          <mat-form-field>
+            <mat-label>Тема</mat-label>
+            <input
+              #subjectInput
+              matInput
+              formControlName="subject"
+              autocomplete="off"
+              (focus)="remember('subject')"
+              (blur)="saveSelection('subject', subjectInput)"
+            />
+            <mat-hint align="end">{{ form.controls.subject.value.length }} / 255</mat-hint>
+            <mat-error>
+              @if (form.controls.subject.errors?.['server']; as message) {
+                {{ message }}
+              } @else {
+                Тема: от 1 до 255 символов
+              }
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Текст</mat-label>
+            <textarea
+              #bodyInput
+              matInput
+              class="hd-mono"
+              rows="14"
+              formControlName="body"
+              (focus)="remember('body')"
+              (blur)="saveSelection('body', bodyInput)"
+            ></textarea>
+            <mat-hint align="end">{{ form.controls.body.value.length }} / 10000</mat-hint>
+            <mat-error>
+              @if (form.controls.body.errors?.['server']; as message) {
+                {{ message }}
+              } @else {
+                Текст: от 1 до 10000 символов
+              }
+            </mat-error>
+          </mat-form-field>
+
+          <div class="variables" role="group" aria-labelledby="vars-label">
+            <span id="vars-label">Вставить переменную</span>
+            @for (name of template.variables; track name) {
+              <button
+                matButton="outlined"
+                type="button"
+                class="variable hd-mono"
+                [attr.aria-label]="'Вставить переменную ' + name"
+                (mousedown)="$event.preventDefault()"
+                (click)="insert(name)"
+              >
+                {{ token(name) }}
+              </button>
+            }
+          </div>
+
+          <mat-slide-toggle formControlName="enabled">Шаблон включен</mat-slide-toggle>
+
+          @if (alert(); as message) {
+            <hd-inline-alert tone="danger">{{ message }}</hd-inline-alert>
+          }
+
+          <div class="actions">
+            <button
+              matButton="outlined"
+              type="button"
+              class="preview-button"
+              disabledInteractive
+              [disabled]="previewing()"
+              (click)="showPreview()"
+            >
+              <mat-icon svgIcon="visibility" aria-hidden="true" />
+              Предпросмотр
+            </button>
+            <button matButton="filled" type="submit" disabledInteractive [disabled]="saving()">
+              {{ saving() ? 'Сохранение…' : 'Сохранить' }}
+            </button>
+            @if (form.dirty) {
+              <button matButton type="button" class="revert" (click)="revert()">Отменить изменения</button>
+            }
+          </div>
+        </form>
+
+        <p class="hd-visually-hidden" role="status">{{ preview() ? 'Предпросмотр обновлен' : '' }}</p>
+        @if (preview(); as result) {
+          <div class="preview" data-testid="template-preview">
+            <h4>Предпросмотр</h4>
+            <p>Тема: {{ result.subject }}</p>
+            <pre>{{ result.body }}</pre>
+          </div>
+        }
+      </section>
+    }
+  </div>
+}

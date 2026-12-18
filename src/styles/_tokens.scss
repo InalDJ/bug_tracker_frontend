@@ -1,0 +1,117 @@
+$light: (
+  'color-bg': #f2f5f6,
+  'color-surface': #fcfefe,
+  'color-surface-2': #e9eef0,
+  'color-border': #d3dcdf,
+  'color-border-strong': #6f8087,
+  'color-text': #14252b,
+  'color-text-muted': #48595f,
+  'color-primary': #0a5a6b,
+  'color-primary-bg': #d9edf1,
+  'color-on-primary': #f7fdfe,
+  'color-focus': #0b66c3,
+  'color-success': #1d6a32,
+  'color-success-bg': #dff2e3,
+  'color-warning': #7a4d00,
+  'color-warning-bg': #fdefc8,
+  'color-danger': #a8201a,
+  'color-danger-bg': #fde4e1,
+  'color-on-danger': #fff8f7,
+  'color-info': #1f4fa3,
+  'color-info-bg': #e1eafb,
+  'color-internal': #5f3a99,
+  'color-internal-bg': #eee6fa,
+);
+$dark: (
+  'color-bg': #0f1619,
+  'color-surface': #162024,
+  'color-surface-2': #1f2c31,
+  'color-border': #2c3b41,
+  'color-border-strong': #6e848c,
+  'color-text': #e4eef0,
+  'color-text-muted': #a3b6bc,
+  'color-primary': #6fc7d9,
+  'color-primary-bg': #123942,
+  'color-on-primary': #062a31,
+  'color-focus': #8ab8ff,
+  'color-success': #7fd196,
+  'color-success-bg': #15321f,
+  'color-warning': #f0c460,
+  'color-warning-bg': #3a2e0c,
+  'color-danger': #ff9a90,
+  'color-danger-bg': #44201d,
+  'color-on-danger': #33080a,
+  'color-info': #9dbcff,
+  'color-info-bg': #1b2b4d,
+  'color-internal': #c9adf5,
+  'color-internal-bg': #2d2145,
+);
+$shadows-light: (
+  'shadow-1': 0 1px 2px rgb(10 30 38 / 8%),
+  'shadow-2': 0 6px 16px -4px rgb(10 30 38 / 22%),
+  'shadow-3': 0 16px 40px -8px rgb(10 30 38 / 28%),
+);
+$shadows-dark: (
+  'shadow-1': 0 1px 2px rgb(0 0 0 / 45%),
+  'shadow-2': 0 6px 16px -4px rgb(0 0 0 / 60%),
+  'shadow-3': 0 16px 40px -8px rgb(0 0 0 / 70%),
+);
+
+@mixin emit($map) {
+  @each $k, $v in $map {
+    --#{$k}: #{$v};
+  }
+}
+
+:root {
+  color-scheme: light dark;
+
+  @include emit($light);
+  @include emit($shadows-light);
+
+  --color-scrim: rgb(8 12 16 / 55%);
+  --font-sans: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.8125rem;
+  --font-size-md: 0.9375rem;
+  --font-size-lg: 1.0625rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+  --font-size-3xl: 1.875rem;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-full: 999px;
+  --motion-fast: 120ms;
+  --motion-base: 220ms;
+  --motion-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --z-sticky: 100;
+  --z-header: 200;
+  --z-drawer: 300;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    @include emit($dark);
+    @include emit($shadows-dark);
+  }
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  @include emit($dark);
+  @include emit($shadows-dark);
+}

@@ -1,0 +1,197 @@
+@if (data(); as d) {
+  @let t = d.ticket;
+  <hd-page-header [title]="t.title">
+    <nav breadcrumbs class="crumbs" aria-label="Навигационная цепочка">
+      <a class="back" [routerLink]="listUrl">
+        <mat-icon svgIcon="arrow_back" aria-hidden="true" />
+        Назад к списку
+      </a>
+      <span class="muted" aria-hidden="true">/</span>
+      <span class="number">
+        <span class="hd-mono">{{ t.number }}</span>
+        <hd-copy-button [value]="t.number" label="Копировать номер" />
+      </span>
+    </nav>
+  </hd-page-header>
+
+  <div #chips class="chips" tabindex="-1">
+    <hd-status-badge [status]="t.status" />
+    <hd-priority-badge [priority]="t.priority" />
+    <hd-sla-indicator mode="full" [sla]="t.sla" />
+  </div>
+
+  @if (actions().length > 0) {
+    <hd-ticket-action-bar
+      class="actions-bar"
+      [actions]="actions()"
+      [disabled]="busy() || conflict()"
+      (selected)="onAction($event)"
+    />
+  }
+
+  @if (conflict()) {
+    <hd-inline-alert class="banner" tone="warning">
+      <div class="alert-row">
+        <span>Заявка изменена другим пользователем</span>
+        <button #refreshButton matButton="outlined" type="button" (click)="silentReload()">Обновить</button>
+      </div>
+    </hd-inline-alert>
+  }
+
+  @if (pendingUpload(); as upload) {
+    <hd-inline-alert class="banner" tone="warning">
+      <div class="alert-row">
+        @if (upload.files) {
+          <span>Файлы не загружены</span>
+          <button matButton="outlined" type="button" [disabled]="retrying()" (click)="retryUpload()">
+            Повторить
+          </button>
+        } @else {
+          <span>Файлы не загружены. Прикрепите файлы заново.</span>
+          <button matButton type="button" (click)="dismissUpload()">Скрыть</button>
+        }
+      </div>
+    </hd-inline-alert>
+  }
+
+  <div class="cols">
+    <aside class="side" aria-label="Свойства заявки">
+      <section class="panel">
+        <h2>Детали</h2>
+        <dl>
+          <dt>Статус</dt>
+          <dd>{{ statusMeta[t.status].label }}</dd>
+          <dt>Приоритет</dt>
+          <dd>{{ priorityMeta[t.priority].label }}</dd>
+          @if (t.impact) {
+            <dt>Воздействие</dt>
+            <dd>{{ impactLabel[t.impact] }}</dd>
+          }
+          @if (t.urgency) {
+            <dt>Срочность</dt>
+            <dd>{{ urgencyLabel[t.urgency] }}</dd>
+          }
+          <dt>Категория</dt>
+          <dd>{{ categoryPath(t.category) }}</dd>
+          <dt>Исполнитель</dt>
+          <dd><hd-user-avatar [user]="t.assignee" /></dd>
+          <dt>Группа</dt>
+          <dd>{{ t.group?.name ?? '-' }}</dd>
+          <dt>Заявитель</dt>
+          <dd>{{ t.requester.fullName }}</dd>
+          <dt>Создана</dt>
+          <dd>{{ t.createdAt | date }}</dd>
+          <dt>Обновлена</dt>
+          <dd>{{ t.updatedAt | date }}</dd>
+          <dt>Решена</dt>
+          <dd>{{ (t.resolvedAt | date) ?? '-' }}</dd>
+          <dt>Закрыта</dt>
+          <dd>{{ (t.closedAt | date) ?? '-' }}</dd>
+          <dt>Автозакрытие</dt>
+          <dd>{{ (t.autoCloseAt | date) ?? '-' }}</dd>
+        </dl>
+        @if (t.permissions.canClassify || t.permissions.canAssign) {
+          <div class="panel-actions">
+            @if (t.permissions.canClassify) {
+              <button
+                matButton="outlined"
+                type="button"
+                [disabled]="busy() || conflict()"
+                (click)="openClassify()"
+              >
+                Классификация
+              </button>
+            }
+            @if (t.permissions.canAssign) {
+              <button
+                matButton="outlined"
+                type="button"
+                [disabled]="busy() || conflict()"
+                (click)="openAssign()"
+              >
+                Назначение
+              </button>
+            }
+          </div>
+        }
+      </section>
+      <section class="panel">
+        <h2>SLA</h2>
+        @for (target of slaPanels(); track target.title) {
+          <h3>{{ target.title }}</h3>
+          <dl>
+            <dt>Срок</dt>
+            <dd>{{ formatDayTime(target.due) }}</dd>
+            <dt>Состояние</dt>
+            <dd>
+              <span class="hd-chip" [attr.data-tone]="target.tone">
+                <mat-icon [svgIcon]="slaIcon[target.label]!" aria-hidden="true" />
+                {{ target.label }}
+              </span>
+            </dd>
+          </dl>
+          @if (target.text) {
+            <p class="muted">{{ target.text }}</p>
+          }
+        }
+      </section>
+    </aside>
+
+    <div class="main">
+      <section class="panel" aria-labelledby="ticket-description-title">
+        <h2 id="ticket-description-title">Описание</h2>
+        <p class="description">
+          @for (segment of description(); track $index) {
+            @if (segment.href) {
+              <a [href]="segment.href" target="_blank" rel="noopener noreferrer">{{ segment.text }}</a>
+            } @else {
+              <span>{{ segment.text }}</span>
+            }
+          }
+        </p>
+      </section>
+      @if (t.resolution && (t.status === 'RESOLVED' || t.status === 'CLOSED')) {
+        <hd-inline-alert tone="success" title="Решение">
+          <p class="resolution">{{ t.resolution }}</p>
+          @if (t.status === 'RESOLVED' && t.autoCloseAt) {
+            <p class="muted">Закроется автоматически {{ formatDayTime(t.autoCloseAt) }}</p>
+          }
+        </hd-inline-alert>
+      }
+      @if (t.status === 'CLOSED') {
+        <hd-rating-panel [ticket]="t" (rated)="onRated($event)" (stale)="silentReload()" />
+      }
+      @if (files().length > 0) {
+        <section class="panel" aria-labelledby="ticket-files-title">
+          <h2 id="ticket-files-title">Вложения</h2>
+          <hd-attachment-list [attachments]="files()" (deleted)="silentReload()" />
+        </section>
+      }
+      <div class="panel">
+        <hd-ticket-feed [items]="feed()" (attachmentDeleted)="silentReload()" />
+        @if (t.permissions.canComment) {
+          <hd-comment-composer [ticket]="t" [meIsRequester]="meIsRequester()" (posted)="silentReload()" />
+        } @else {
+          <p class="muted">Комментарии к закрытой заявке недоступны.</p>
+        }
+      </div>
+    </div>
+  </div>
+} @else if (state().status === 'notFound') {
+  <hd-empty-state
+    icon="search_off"
+    title="Заявка не найдена"
+    text="Проверьте номер или вернитесь к списку."
+    [level]="1"
+  >
+    <a matButton="outlined" routerLink="/tickets">К списку заявок</a>
+  </hd-empty-state>
+} @else {
+  <hd-page-header title="Заявка" />
+  @let current = state();
+  @if (current.status === 'error') {
+    <hd-error-state [problem]="current.problem" (retry)="reload()" />
+  } @else {
+    <hd-skeleton [lines]="6" />
+  }
+}

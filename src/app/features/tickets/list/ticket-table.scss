@@ -1,0 +1,102 @@
+.hd-ticket-table {
+  display: block;
+
+  // Узкие планшеты: если колонки не помещаются, прокручивается таблица, а не страница.
+  overflow-x: auto;
+
+  .mat-mdc-table {
+    width: 100%;
+    background: transparent;
+  }
+
+  .mat-mdc-table .mat-mdc-header-cell,
+  .mat-mdc-table .mat-mdc-cell {
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+    font-size: var(--font-size-sm);
+  }
+
+  .mat-mdc-table .mat-mdc-header-cell {
+    color: var(--color-text-muted);
+    font-weight: 600;
+  }
+
+  tr.mat-mdc-row {
+    position: relative;
+    height: 3.5rem;
+  }
+
+  .title-link {
+    color: var(--color-text);
+    font-weight: 600;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .title-link::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+
+  a.title-link:focus-visible {
+    outline: none;
+  }
+
+  a.title-link:focus-visible::after {
+    outline: 2px solid var(--color-focus);
+    outline-offset: -2px;
+  }
+
+  small {
+    display: block;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+  }
+
+  .mat-mdc-table .c-cat,
+  .head-wide,
+  .fold {
+    display: none;
+  }
+
+  @media (width >= 1440px) {
+    .mat-mdc-table .c-cat {
+      display: table-cell;
+    }
+
+    .head-wide {
+      display: inline;
+    }
+
+    .head-narrow,
+    .narrow {
+      display: none;
+    }
+  }
+
+  @media (width < 1200px) {
+    .mat-mdc-table .mat-mdc-header-cell,
+    .mat-mdc-table .mat-mdc-cell {
+      padding-inline: var(--space-2);
+    }
+
+    // Номер, исполнитель и время создания переезжают из колонок в ячейку названия.
+    // stylelint-disable-next-line selector-class-pattern -- класс Material повторяет имя колонки createdAt
+    .mat-mdc-table .mat-column-createdAt,
+    .mat-mdc-table .mat-column-id,
+    .mat-mdc-table .mat-column-assignee {
+      display: none;
+    }
+
+    .mat-mdc-table .mat-column-title {
+      width: 40%;
+    }
+
+    .fold {
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: var(--space-2);
+    }
+  }
+}

@@ -1,0 +1,133 @@
+<a class="hd-skip-link" href="#main" (click)="skipToContent($event, main)">Перейти к содержимому</a>
+
+<header class="header">
+  @if (mobile()) {
+    <button matIconButton type="button" aria-label="Меню" (click)="drawer.toggle()">
+      <mat-icon svgIcon="menu" aria-hidden="true" />
+    </button>
+  }
+  <a class="brand" routerLink="/">
+    <mat-icon svgIcon="inbox" aria-hidden="true" />
+    Helpdesk
+  </a>
+  <div class="header-end">
+    <button matIconButton type="button" aria-label="Тема оформления" [matMenuTriggerFor]="themeMenu">
+      <mat-icon [svgIcon]="themeIcon()" aria-hidden="true" />
+    </button>
+    @if (showBell()) {
+      <hd-notification-bell />
+    }
+    @if (user(); as current) {
+      <button type="button" class="who" [matMenuTriggerFor]="userMenu">
+        <!-- ФИО уже есть рядом, поэтому аватар скрыт от скринридера целиком. -->
+        <hd-user-avatar [user]="current" [showName]="false" aria-hidden="true" />
+        <span class="who-text">
+          <span class="who-name">{{ current.fullName }}</span>
+          <span class="who-role">{{ roleLabel() }}</span>
+        </span>
+      </button>
+    }
+  </div>
+</header>
+
+<mat-menu #userMenu="matMenu" xPosition="before">
+  @if (mobile()) {
+    <div class="menu-head" aria-hidden="true">
+      <span>{{ user()?.fullName }}</span>
+      <span class="menu-role">{{ roleLabel() }}</span>
+    </div>
+  }
+  <a mat-menu-item routerLink="/profile">
+    <mat-icon svgIcon="person" aria-hidden="true" />
+    <span>Профиль</span>
+  </a>
+  @if (canUseTickets()) {
+    <button
+      mat-menu-item
+      type="button"
+      role="menuitemcheckbox"
+      [attr.aria-checked]="shortcuts()"
+      (click)="toggleShortcuts()"
+    >
+      @if (shortcuts()) {
+        <mat-icon svgIcon="check" aria-hidden="true" />
+      } @else {
+        <mat-icon aria-hidden="true" />
+      }
+      <span>Горячие клавиши (/ - поиск, C - создать)</span>
+    </button>
+  }
+  <button mat-menu-item type="button" (click)="logout()">
+    <mat-icon svgIcon="logout" aria-hidden="true" />
+    <span>Выйти</span>
+  </button>
+</mat-menu>
+
+<mat-menu #themeMenu="matMenu">
+  @for (option of themeOptions; track option.mode) {
+    <button
+      mat-menu-item
+      type="button"
+      role="menuitemradio"
+      [attr.aria-checked]="theme.mode() === option.mode"
+      (click)="theme.setMode(option.mode)"
+    >
+      <mat-icon [svgIcon]="theme.mode() === option.mode ? 'check' : option.icon" aria-hidden="true" />
+      <span>{{ option.label }}</span>
+    </button>
+  }
+</mat-menu>
+
+<mat-sidenav-container class="hd-shell" autosize>
+  <mat-sidenav
+    #drawer
+    class="side"
+    [class.side--rail]="rail()"
+    [class.side--mobile]="mobile()"
+    fixedInViewport
+    [fixedTopGap]="mobile() ? 0 : 56"
+    [mode]="mobile() ? 'over' : 'side'"
+    [opened]="!mobile()"
+  >
+    <nav aria-label="Основное меню">
+      <ul>
+        @for (item of navItems(); track item.path) {
+          <li>
+            <a
+              class="nav-link"
+              [routerLink]="item.path"
+              [class.nav-link--active]="item.path === activePath()"
+              [attr.aria-current]="item.path === activePath() ? 'page' : null"
+              [matTooltip]="item.label"
+              matTooltipPosition="right"
+              [matTooltipDisabled]="!rail()"
+            >
+              <mat-icon [svgIcon]="item.icon" aria-hidden="true" />
+              <span [class.hd-visually-hidden]="rail()">{{ item.label }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <main #main id="main" class="hd-main" tabindex="-1">
+      <!-- Контейнер постоянный: live-область, вставленная вместе с текстом, часто не озвучивается. -->
+      <div aria-live="polite">
+        @if (!online()) {
+          <hd-inline-alert class="banner" tone="warning" icon="wifi_off">Нет связи с сетью</hd-inline-alert>
+        }
+      </div>
+      @if (mockEnabled) {
+        <hd-inline-alert class="banner" tone="info">
+          <div class="demo">
+            <span>Демо-режим: данные не сохраняются на сервере</span>
+            <button matButton="outlined" type="button" (click)="resetDemo()">Сбросить данные</button>
+          </div>
+        </hd-inline-alert>
+      }
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

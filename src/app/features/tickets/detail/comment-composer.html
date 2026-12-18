@@ -1,0 +1,66 @@
+@if (awaiting()) {
+  <hd-inline-alert tone="info">Исполнитель ждет вашего ответа</hd-inline-alert>
+}
+@if (error(); as message) {
+  <hd-inline-alert tone="danger">{{ message }}</hd-inline-alert>
+}
+@if (failed()) {
+  <hd-inline-alert tone="warning">
+    <div class="alert-row">
+      <span>Файлы не загружены</span>
+      <button matButton="outlined" type="button" [disabled]="pending()" (click)="retry()">Повторить</button>
+    </div>
+  </hd-inline-alert>
+}
+
+<!-- Не <form>: после reset() отправленная форма сразу показала бы ошибку пустого поля. -->
+<div class="composer" [class.internal]="internal()" [formGroup]="form">
+  <mat-form-field>
+    <mat-label>Комментарий</mat-label>
+    <textarea
+      #textarea
+      matInput
+      formControlName="body"
+      required
+      cdkTextareaAutosize
+      cdkAutosizeMinRows="3"
+      [readonly]="pending()"
+      (keydown.control.enter)="submit($event)"
+      (keydown.meta.enter)="submit($event)"
+    ></textarea>
+    @if (internal()) {
+      <mat-hint class="internal-note">Комментарий увидят только сотрудники.</mat-hint>
+    }
+    <mat-hint align="end">{{ form.controls.body.value.length }} / 4000</mat-hint>
+    <mat-error>
+      {{
+        form.controls.body.errors?.['server'] ??
+          (form.controls.body.errors?.['maxlength'] ? 'Не более 4000 символов' : 'Введите текст')
+      }}
+    </mat-error>
+  </mat-form-field>
+
+  @if (ticket().permissions.canCommentInternal) {
+    <mat-slide-toggle formControlName="internal">Внутренний комментарий</mat-slide-toggle>
+  }
+
+  @if (ticket().permissions.canAttach) {
+    <hd-file-dropzone [compact]="true" [(files)]="files" [disabled]="pending()" />
+  }
+
+  @if (percent() !== null) {
+    <div class="progress">
+      <mat-progress-bar mode="determinate" [value]="percent()!" aria-label="Загрузка файлов" />
+      <span>Загрузка файлов: {{ percent() }}%</span>
+    </div>
+  }
+
+  <div>
+    <button matButton="outlined" type="button" [disabled]="pending()" (click)="submit()">Отправить</button>
+  </div>
+</div>
+
+@if (awaiting()) {
+  <p class="muted">После отправки заявка вернется в работу.</p>
+}
+<p class="muted">Отправка по Ctrl+Enter</p>

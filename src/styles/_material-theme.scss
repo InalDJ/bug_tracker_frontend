@@ -1,0 +1,140 @@
+@use 'sass:string';
+@use '@angular/material' as mat;
+
+$hd-font: string.unquote("'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif");
+
+@include mat.strong-focus-indicators(
+  (
+    border-style: solid,
+    border-width: 2px,
+    border-radius: 4px,
+  )
+);
+
+html {
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$cyan-palette,
+        theme-type: color-scheme,
+      ),
+      typography: (
+        plain-family: $hd-font,
+        brand-family: $hd-font,
+        regular-weight: 400,
+        medium-weight: 600,
+        bold-weight: 600,
+      ),
+      density: 0,
+    )
+  );
+
+  @media (width >= 1200px) and (pointer: fine) {
+    @include mat.theme(
+      (
+        density: -1,
+      )
+    );
+  }
+
+  @include mat.theme-overrides(
+    (
+      primary: var(--color-primary),
+      on-primary: var(--color-on-primary),
+      primary-container: var(--color-primary-bg),
+      secondary: var(--color-primary),
+      on-secondary: var(--color-on-primary),
+      secondary-container: var(--color-primary-bg),
+      on-primary-container: var(--color-text),
+      on-secondary-container: var(--color-text),
+      background: var(--color-bg),
+      on-background: var(--color-text),
+      on-surface: var(--color-text),
+      surface: var(--color-surface),
+      surface-dim: var(--color-surface),
+      surface-bright: var(--color-surface),
+      surface-container-lowest: var(--color-surface),
+      surface-container-low: var(--color-surface),
+      surface-container: var(--color-surface),
+      surface-container-high: var(--color-surface),
+      surface-container-highest: var(--color-surface-2),
+      surface-variant: var(--color-surface-2),
+      on-surface-variant: var(--color-text-muted),
+      outline: var(--color-border-strong),
+      outline-variant: var(--color-border),
+      error: var(--color-danger),
+      on-error: var(--color-on-danger),
+      error-container: var(--color-danger-bg),
+      on-error-container: var(--color-danger),
+      inverse-surface: var(--color-text),
+      inverse-on-surface: var(--color-surface),
+      inverse-primary: var(--color-primary-bg),
+      scrim: var(--color-scrim),
+    )
+  );
+
+  --mat-focus-indicator-border-color: var(--color-focus);
+
+  @include mat.button-overrides(
+    (
+      filled-container-shape: var(--radius-sm),
+      outlined-container-shape: var(--radius-sm),
+      text-container-shape: var(--radius-sm),
+      protected-container-shape: var(--radius-sm),
+      tonal-container-shape: var(--radius-sm),
+      outlined-label-text-color: var(--color-text),
+      outlined-outline-color: var(--color-border-strong),
+      filled-disabled-container-color: var(--color-primary),
+      filled-disabled-label-text-color: var(--color-on-primary),
+      outlined-disabled-label-text-color: var(--color-text),
+      outlined-disabled-outline-color: var(--color-border-strong),
+      text-disabled-label-text-color: var(--color-primary),
+    )
+  );
+  @include mat.form-field-overrides(
+    (
+      outlined-container-shape: var(--radius-sm),
+    )
+  );
+  @include mat.dialog-overrides(
+    (
+      container-shape: var(--radius-md),
+    )
+  );
+  @include mat.menu-overrides(
+    (
+      container-shape: var(--radius-md),
+    )
+  );
+  @include mat.snack-bar-overrides(
+    (
+      container-shape: var(--radius-md),
+    )
+  );
+  @include mat.tooltip-overrides(
+    (
+      container-shape: var(--radius-sm),
+    )
+  );
+  @include mat.sidenav-overrides(
+    (
+      scrim-color: var(--color-scrim),
+    )
+  );
+}
+
+.hd-dense {
+  @include mat.theme(
+    (
+      density: -1,
+    )
+  );
+}
+
+.hd-comfortable {
+  @include mat.theme(
+    (
+      density: 0,
+    )
+  );
+}

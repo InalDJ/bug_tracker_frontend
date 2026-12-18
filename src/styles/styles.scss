@@ -1,0 +1,17 @@
+/* Hallmark · custom · theme: custom · idea: "the support register: every request is one ruled line, urgency tints the line" · vibe: "calm, exact, dense, familiar" · shape: app screen · genre: modern-minimal · modes: light+dark · data: sample · nav: sidebar, rail, drawer · v2.0.0 */
+/* Hallmark · pre-emit critique: P3 H4 E3 S3 R4 V3 · weakest: S, a register could serve any helpdesk; SLA line tint and ticket vocabulary carry it */ /* stylelint-disable-line comment-empty-line-before */
+
+@use 'tokens';
+@use 'material-theme';
+@use 'base';
+@use 'notifications-menu';
+
+/* Заглушка из index.html. */
+.hd-boot {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  color: var(--color-text-muted);
+}

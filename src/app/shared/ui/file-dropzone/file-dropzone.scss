@@ -1,0 +1,45 @@
+:host {
+  display: grid;
+  gap: var(--space-2);
+}
+
+p {
+  margin: 0;
+}
+
+.drop {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.size {
+  flex: none;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.errors {
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}

@@ -1,0 +1,70 @@
+@use '../common/admin-table' as *;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+
+  @include admin-table;
+
+  h2 {
+    margin: 0;
+    font-size: var(--font-size-lg);
+  }
+
+  h3 {
+    margin-block: 0 var(--space-3);
+    font-size: var(--font-size-md);
+  }
+
+  section {
+    min-width: 0;
+    padding: var(--space-4);
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  form > mat-form-field {
+    width: min(100%, 22rem);
+  }
+
+  fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .row mat-form-field {
+    width: 10rem;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  caption {
+    padding-block-end: var(--space-2);
+    color: var(--color-text-muted);
+    text-align: start;
+  }
+
+  td mat-form-field {
+    min-width: 10rem;
+  }
+
+  .save-matrix {
+    margin-block-start: var(--space-3);
+  }
+}

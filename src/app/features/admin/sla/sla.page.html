@@ -1,0 +1,180 @@
+<h2 tabindex="-1">SLA и приоритеты</h2>
+
+@let state = data.state();
+@if (state.status === 'loading') {
+  <hd-skeleton [lines]="6" height="2rem" />
+} @else if (state.status === 'error') {
+  <hd-error-state [problem]="state.problem" (retry)="data.reload()" />
+} @else {
+  <section class="hd-panel" aria-labelledby="sla-settings-title">
+    <h3 id="sla-settings-title">Параметры SLA</h3>
+    <form [formGroup]="settingsForm" (ngSubmit)="saveSettings()" novalidate>
+      <mat-form-field>
+        <mat-label>Порог предупреждения SLA</mat-label>
+        <input matInput type="number" min="50" max="95" formControlName="slaWarningThresholdPercent" />
+        <span matTextSuffix>%</span>
+        <mat-hint>По умолчанию 80%</mat-hint>
+        <mat-error>
+          @if (settingsForm.controls.slaWarningThresholdPercent.errors?.['server']; as message) {
+            {{ message }}
+          } @else {
+            От 50 до 95
+          }
+        </mat-error>
+      </mat-form-field>
+
+      <fieldset>
+        <legend>SLA для заявок без категории</legend>
+        @for (item of slaFields; track item.key) {
+          <fieldset [formGroupName]="item.key" [attr.data-invalid]="slaError(item.key) ? '' : null">
+            <legend>{{ item.legend }}</legend>
+            <div class="row">
+              <mat-form-field>
+                <mat-label>Часы</mat-label>
+                <input
+                  matInput
+                  type="number"
+                  min="0"
+                  formControlName="hours"
+                  [aria-describedby]="slaError(item.key) ? item.key + '-error' : ''"
+                />
+                <mat-error>{{ settingsForm.controls[item.key].controls.hours.errors?.['server'] }}</mat-error>
+              </mat-form-field>
+              <mat-form-field>
+                <mat-label>Минуты</mat-label>
+                <input
+                  matInput
+                  type="number"
+                  min="0"
+                  max="59"
+                  formControlName="minutes"
+                  [aria-describedby]="slaError(item.key) ? item.key + '-error' : ''"
+                />
+              </mat-form-field>
+            </div>
+            @if (slaError(item.key); as message) {
+              <p class="field-error" [id]="item.key + '-error'">{{ message }}</p>
+            }
+          </fieldset>
+        }
+      </fieldset>
+
+      <fieldset formGroupName="priorityFactors">
+        <legend>Коэффициенты приоритетов</legend>
+        <div class="row">
+          @for (priority of priorities; track priority) {
+            <mat-form-field>
+              <mat-label>{{ priorityMeta[priority].label }}</mat-label>
+              <input
+                matInput
+                type="number"
+                step="0.1"
+                min="0.1"
+                max="10"
+                aria-describedby="factors-note"
+                [formControlName]="priority"
+              />
+              <mat-error>
+                @if (
+                  settingsForm.controls.priorityFactors.controls[priority].errors?.['server'];
+                  as message
+                ) {
+                  {{ message }}
+                } @else {
+                  {{ stepText }}
+                }
+              </mat-error>
+            </mat-form-field>
+          }
+        </div>
+        <p id="factors-note" class="muted">Итоговый срок = норматив категории × коэффициент.</p>
+      </fieldset>
+
+      <mat-form-field>
+        <mat-label>Срок автозакрытия, рабочих дней</mat-label>
+        <input matInput type="number" min="1" max="30" formControlName="autoCloseWorkingDays" />
+        <mat-error>
+          @if (settingsForm.controls.autoCloseWorkingDays.errors?.['server']; as message) {
+            {{ message }}
+          } @else {
+            От 1 до 30
+          }
+        </mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Порог назначений на исполнителя</mat-label>
+        <input matInput type="number" min="1" max="1000" formControlName="maxAssignmentsPerExecutor" />
+        <mat-error>
+          @if (settingsForm.controls.maxAssignmentsPerExecutor.errors?.['server']; as message) {
+            {{ message }}
+          } @else {
+            От 1 до 1000
+          }
+        </mat-error>
+      </mat-form-field>
+      <p>Часовой пояс: {{ timezone() }}</p>
+
+      @if (settingsAlert(); as message) {
+        <hd-inline-alert tone="danger">{{ message }}</hd-inline-alert>
+      }
+      <button matButton="filled" type="submit" disabledInteractive [disabled]="settingsBusy()">
+        {{ settingsBusy() ? 'Сохранение…' : 'Сохранить параметры' }}
+      </button>
+    </form>
+  </section>
+
+  <section class="hd-panel" aria-labelledby="matrix-title">
+    <h3 id="matrix-title">Матрица приоритетов</h3>
+    <div class="scroll" tabindex="0" role="group" [attr.aria-labelledby]="'matrix-title'">
+      <table>
+        <caption>
+          Строки — воздействие, столбцы — срочность
+        </caption>
+        <thead>
+          <tr>
+            <td></td>
+            @for (header of urgencyHeaders; track header) {
+              <th scope="col">{{ header }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of matrix; track row.impact) {
+            <tr>
+              <th scope="row">{{ row.header }}</th>
+              @for (cell of row.cells; track cell.urgency) {
+                <td>
+                  <mat-form-field>
+                    <mat-select [formControl]="cell.control" [aria-label]="cell.label">
+                      <mat-select-trigger>
+                        <hd-priority-badge [priority]="cell.control.value" />
+                      </mat-select-trigger>
+                      @for (priority of priorities; track priority) {
+                        <mat-option [value]="priority">
+                          <hd-priority-badge [priority]="priority" />
+                        </mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (matrixAlert(); as message) {
+      <hd-inline-alert tone="danger">{{ message }}</hd-inline-alert>
+    }
+    <button
+      matButton="outlined"
+      type="button"
+      class="save-matrix"
+      disabledInteractive
+      [disabled]="matrixBusy()"
+      (click)="saveMatrix()"
+    >
+      {{ matrixBusy() ? 'Сохранение…' : 'Сохранить матрицу' }}
+    </button>
+  </section>
+}

@@ -1,0 +1,64 @@
+<section aria-labelledby="ticket-activity-title">
+  <div class="head">
+    <h2 id="ticket-activity-title">Активность</h2>
+    <mat-button-toggle-group aria-label="Фильтр ленты" [value]="filter()" (change)="filter.set($event.value)">
+      <mat-button-toggle value="all">Все</mat-button-toggle>
+      <mat-button-toggle value="comments">Комментарии</mat-button-toggle>
+      <mat-button-toggle value="history">История</mat-button-toggle>
+    </mat-button-toggle-group>
+  </div>
+
+  @if (visible().length === 0) {
+    <p class="muted">Записей нет</p>
+  } @else {
+    <ol>
+      @for (item of visible(); track item.key) {
+        @if (item.kind === 'comment') {
+          <li class="comment" [class.internal]="item.comment.internal">
+            <hd-user-avatar [user]="item.comment.author" [showName]="false" aria-hidden="true" />
+            <div class="content">
+              <p class="meta">
+                @if (item.comment.internal) {
+                  <span class="internal-mark">
+                    <mat-icon svgIcon="lock" aria-hidden="true" />
+                    <span>Внутренний</span>
+                  </span>
+                }
+                <strong>{{ item.comment.author.fullName }}</strong>
+                <time [attr.datetime]="item.at">{{ item.at | date }}</time>
+              </p>
+              <p class="text">
+                @for (segment of splitLinks(item.comment.body); track $index) {
+                  @if (segment.href) {
+                    <a [href]="segment.href" target="_blank" rel="noopener noreferrer">{{ segment.text }}</a>
+                  } @else {
+                    <span>{{ segment.text }}</span>
+                  }
+                }
+              </p>
+              @if (item.comment.attachments.length > 0) {
+                <hd-attachment-list
+                  [attachments]="item.comment.attachments"
+                  (deleted)="attachmentDeleted.emit($event)"
+                />
+              }
+            </div>
+          </li>
+        } @else {
+          <li class="history">
+            <mat-icon [svgIcon]="item.icon" aria-hidden="true" />
+            <div class="content">
+              <p>
+                {{ item.text }}
+                <time [attr.datetime]="item.at">{{ item.at | date }}</time>
+              </p>
+              @if (item.kind === 'status' && item.note) {
+                <p class="text note">{{ item.note }}</p>
+              }
+            </div>
+          </li>
+        }
+      }
+    </ol>
+  }
+</section>

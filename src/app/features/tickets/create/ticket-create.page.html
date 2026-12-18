@@ -1,0 +1,113 @@
+<hd-page-header title="Новая заявка" />
+
+@if (draftRestoredAt(); as at) {
+  <hd-inline-alert class="alert" tone="info">
+    <div class="draft">
+      <span>Восстановлен черновик от {{ formatDateTime(at) }}. Вложения в черновике не сохраняются.</span>
+      <button matButton="outlined" type="button" [disabled]="pending()" (click)="discardDraft()">
+        Удалить черновик
+      </button>
+    </div>
+  </hd-inline-alert>
+}
+
+@if (error(); as message) {
+  <hd-inline-alert class="alert" tone="danger">{{ message }}</hd-inline-alert>
+}
+
+<!-- Не <form>: кнопки вложенных компонентов не должны отправлять заявку. -->
+<div class="panel" [formGroup]="form">
+  <h2 #heading tabindex="-1">
+    {{ step() === 1 ? 'Шаг 1 из 2. Суть проблемы' : 'Шаг 2 из 2. Уточнение (необязательно)' }}
+  </h2>
+
+  <!-- Шаги скрываются, а не пересоздаются: пересоздание полей стерло бы серверные ошибки. -->
+  <div class="step" [hidden]="step() !== 1">
+    <mat-form-field>
+      <mat-label>Тема</mat-label>
+      <input
+        #titleInput
+        matInput
+        formControlName="title"
+        required
+        autocomplete="off"
+        (keydown.enter)="$event.preventDefault(); submit()"
+      />
+      <mat-hint align="end">{{ form.controls.title.value.length }} / 255</mat-hint>
+      <mat-error>
+        {{ form.controls.title.errors?.['server'] ?? 'Тема: от 3 до 255 символов' }}
+      </mat-error>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Описание</mat-label>
+      <textarea
+        #descriptionInput
+        matInput
+        formControlName="description"
+        required
+        cdkTextareaAutosize
+        cdkAutosizeMinRows="5"
+      ></textarea>
+      <mat-hint>Что делали, что ожидали, текст ошибки</mat-hint>
+      <mat-hint align="end">{{ form.controls.description.value.length }} / 2000</mat-hint>
+      <mat-error>
+        {{ form.controls.description.errors?.['server'] ?? 'Опишите проблему (до 2000 символов)' }}
+      </mat-error>
+    </mat-form-field>
+  </div>
+
+  <div class="step" [hidden]="step() !== 2">
+    <div>
+      <hd-category-select
+        label="Категория"
+        [categories]="categories()"
+        [control]="form.controls.categoryId"
+        [hint]="categoriesHint()"
+      />
+      @if (form.controls.categoryId.errors?.['server']; as message) {
+        <p class="field-error" role="alert">{{ message }}</p>
+      }
+    </div>
+
+    <fieldset>
+      <legend id="priority-legend">Приоритет</legend>
+      <mat-radio-group formControlName="priority" aria-labelledby="priority-legend">
+        @for (option of priorities; track option.value) {
+          <div class="option">
+            <mat-radio-button
+              [value]="option.value"
+              [aria-describedby]="option.hint ? 'priority-hint-' + option.value : ''"
+            >
+              {{ option.label }}
+            </mat-radio-button>
+            @if (option.hint) {
+              <p class="option-hint" [id]="'priority-hint-' + option.value">{{ option.hint }}</p>
+            }
+          </div>
+        }
+      </mat-radio-group>
+    </fieldset>
+
+    <hd-file-dropzone [(files)]="files" [disabled]="pending()" />
+  </div>
+
+  @if (percent() !== null) {
+    <div class="progress">
+      <mat-progress-bar mode="determinate" [value]="percent()!" aria-label="Загрузка файлов" />
+      <span>Загрузка файлов: {{ percent() }}%</span>
+    </div>
+  }
+
+  <div class="actions">
+    @if (step() === 2) {
+      <button mat-stroked-button type="button" [disabled]="pending()" (click)="goTo(1)">Назад</button>
+    }
+    <button mat-flat-button type="button" [disabled]="pending()" (click)="submit()">Отправить</button>
+    @if (step() === 1) {
+      <button mat-stroked-button type="button" [disabled]="pending()" (click)="next()">
+        Далее: уточнить
+      </button>
+    }
+  </div>
+</div>
